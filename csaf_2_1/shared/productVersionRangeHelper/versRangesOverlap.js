@@ -266,6 +266,23 @@ function inRange(range, version) {
 }
 
 /**
+ * Determines whether a single product version is part of a product version
+ * range in the VERS syntax. Returns `false` if the range is not valid VERS or
+ * the version cannot be evaluated for its versioning scheme.
+ *
+ * @param {string} range
+ * @param {string} version
+ * @returns {boolean}
+ */
+export function versContains(range, version) {
+  if (!isValidVers(range)) return false
+  try {
+    return inRange(range, version)
+  } catch {
+    return false
+  }
+}
+/**
  * Creates a function that determines whether two product version ranges in
  * the VERS syntax (e.g. vers:semver/>2.1.0|<4.2.0) overlap, i.e. whether at
  * least one version exists that is in both ranges.

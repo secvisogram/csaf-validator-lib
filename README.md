@@ -372,7 +372,6 @@ The following tests are not yet implemented and therefore missing:
 - Informative Test 6.3.19.2
 - Informative Test 6.3.19.3
 - Informative Test 6.3.19.4
-- Informative Test 6.3.19.5
 - Informative Test 6.3.21.2
 - Informative Test 6.3.25
 
@@ -582,6 +581,7 @@ export const informativeTest_6_3_14: DocumentTest
 export const informativeTest_6_3_15: DocumentTest
 export const informativeTest_6_3_17: DocumentTest
 export const informativeTest_6_3_18: DocumentTest
+export const informativeTest_6_3_19_5: DocumentTest
 export const informativeTest_6_3_20: DocumentTest
 export const informativeTest_6_3_21_1: DocumentTest
 export const informativeTest_6_3_21_3: DocumentTest
