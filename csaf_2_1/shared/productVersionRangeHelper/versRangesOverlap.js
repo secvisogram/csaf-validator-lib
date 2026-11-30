@@ -266,6 +266,21 @@ function inRange(range, version) {
 }
 
 /**
+ * Checks whether `version` is within the VERS `range`.
+ *
+ * @param {string} range
+ * @param {string} version
+ */
+export function versContains(range, version) {
+  try {
+    return inRange(range, version)
+  } catch {
+    // versions that are invalid for the scheme of the range are not contained
+    return false
+  }
+}
+
+/**
  * Creates a function that determines whether two product version ranges in
  * the VERS syntax (e.g. vers:semver/>2.1.0|<4.2.0) overlap, i.e. whether at
  * least one version exists that is in both ranges.
