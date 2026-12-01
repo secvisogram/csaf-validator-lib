@@ -177,6 +177,39 @@ describe('recommendedTest_6_2_39_1', function () {
     expect(result.warnings.length).to.equal(1)
   })
 
+  it('warns when group_ids reference an unknown product group', function () {
+    const result = recommendedTest_6_2_39_1(
+      makeDoc({
+        vulnerabilities: [
+          {
+            product_status: { known_affected: ['CSAFPID-0001'] },
+            remediations: [
+              { category: 'no_fix_planned', group_ids: ['CSAFGID-9999'] },
+            ],
+          },
+        ],
+      })
+    )
+    expect(result.warnings.length).to.equal(1)
+  })
+
+  it('does not warn when skip indicator and vendor_fix exist for a product without branch info', function () {
+    const result = recommendedTest_6_2_39_1(
+      makeDoc({
+        vulnerabilities: [
+          {
+            product_status: { known_affected: ['CSAFPID-0001'] },
+            remediations: [
+              { category: 'no_fix_planned', product_ids: ['CSAFPID-0001'] },
+              { category: 'vendor_fix', product_ids: ['CSAFPID-0001'] },
+            ],
+          },
+        ],
+      })
+    )
+    expect(result.warnings.length).to.equal(0)
+  })
+
   describe('product line', function () {
     /** @param {string} fixedParent */
     const docWithFixedUnder = (fixedParent) =>

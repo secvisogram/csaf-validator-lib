@@ -1,6 +1,4 @@
-import { Ajv } from 'ajv/dist/jtd.js'
-
-const ajv = new Ajv()
+import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 
 const branchSchema = /** @type {const} */ ({
   additionalProperties: true,
@@ -167,6 +165,31 @@ export function recommendedTest_6_2_39_1(doc) {
       }
     }
 
+    /** @type {Map<string, Set<string>>} */
+    const categoriesByProduct = new Map()
+    /**
+     * @param {string} productId
+     * @param {string} category
+     */
+    const addCategory = (productId, category) => {
+      let set = categoriesByProduct.get(productId)
+      if (set === undefined) {
+        set = new Set()
+        categoriesByProduct.set(productId, set)
+      }
+      set.add(category)
+    }
+    for (const remediation of remediations) {
+      for (const pid of remediation.product_ids ?? []) {
+        addCategory(pid, remediation.category)
+      }
+      for (const gid of remediation.group_ids ?? []) {
+        for (const pid of productGroupMap.get(gid) ?? []) {
+          addCategory(pid, remediation.category)
+        }
+      }
+    }
+
     for (const productId of affectedProductIds) {
       const affectedEntry = productBranchMap.get(productId)
 
@@ -178,26 +201,16 @@ export function recommendedTest_6_2_39_1(doc) {
 
       if (fixedVersionExists) continue
 
-      // Remediations applying to the product via product_ids or group_ids
-      // (those without references are invalid, see 6.1.29, and ignored).
-      const productRemediations = remediations.filter(
-        (remediation) =>
-          remediation.product_ids?.includes(productId) ||
-          remediation.group_ids?.some((gid) =>
-            productGroupMap.get(gid)?.has(productId)
-          )
-      )
+      const categories = categoriesByProduct.get(productId)
 
-      const hasSkipIndicator = productRemediations.some((remediation) =>
-        SKIP_CATEGORIES.has(remediation.category)
-      )
+      const hasSkipIndicator =
+        categories !== undefined &&
+        [...categories].some((category) => SKIP_CATEGORIES.has(category))
 
       if (hasSkipIndicator) {
         // Anti-skip: vendor_fix AND the affected product is a strict-'<' range
         // "a version might exist" MUST NOT skip
-        const hasVendorFix = productRemediations.some(
-          (remediation) => remediation.category === 'vendor_fix'
-        )
+        const hasVendorFix = categories.has('vendor_fix')
         const hasStrictRange =
           affectedEntry?.branchCategory === 'product_version_range' &&
           hasLessThanComparator(affectedEntry.name)
