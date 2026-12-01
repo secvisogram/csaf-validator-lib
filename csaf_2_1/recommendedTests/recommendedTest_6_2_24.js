@@ -1,11 +1,9 @@
-import { Ajv } from 'ajv/dist/jtd.js'
+import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 import { cwecMap } from '../../lib/cwec.js'
 import {
   compareZonedDateTimes,
   localDateToTimeZonedDate,
 } from '../dateHelper.js'
-
-const ajv = new Ajv()
 
 /*
   This is the jtd schema that needs to match the input document so that the
