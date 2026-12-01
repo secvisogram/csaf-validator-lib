@@ -252,17 +252,25 @@ export function lowest(scheme) {
 }
 
 /**
- * Checks whether `version` is within `range`. The range is parsed again for
- * each call because `contains` consumes the parsed range.
+ * Determines whether a single version lies within a range in the VERS syntax.
+ * The version is passed as is (no VERS escaping needed). Returns `false` if the
+ * range is not valid VERS or the version cannot be evaluated.
+ *
+ * The parsed range is cached and reused, as it is plain data.
  *
  * @param {string} range
  * @param {string} version
+ * @returns {boolean}
  */
-function inRange(range, version) {
-  return /** @type {typeof import('@csaf-rs/vers-rs')} */ (versRs).contains(
-    /** @type {any} */ (versRs?.parse(range.trim())),
-    version
-  )
+export function versRangeContainsVersion(range, version) {
+  try {
+    return /** @type {typeof import('@csaf-rs/vers-rs')} */ (versRs).contains(
+      /** @type {any} */ (parseVers(range)),
+      version.trim()
+    )
+  } catch {
+    return false
+  }
 }
 
 /**
@@ -300,11 +308,7 @@ export function createVersOverlapChecker() {
     }
     let result = byVersion.get(version)
     if (result === undefined) {
-      try {
-        result = inRange(range, version)
-      } catch {
-        result = false
-      }
+      result = versRangeContainsVersion(range, version)
       byVersion.set(version, result)
     }
     return result
@@ -363,11 +367,5 @@ function computeOverlap(a, b, contains) {
  * @returns {boolean}
  */
 export function versRangesOverlap(a, b) {
-  return computeOverlap(a, b, (range, version) => {
-    try {
-      return inRange(range, version)
-    } catch {
-      return false
-    }
-  })
+  return computeOverlap(a, b, versRangeContainsVersion)
 }
