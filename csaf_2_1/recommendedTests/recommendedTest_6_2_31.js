@@ -1,6 +1,5 @@
-import { Ajv } from 'ajv/dist/jtd.js'
+import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 
-const ajv = new Ajv()
 const MESSAGE =
   'missing product path: product with serial number or model number should be referenced in a product path.'
 
