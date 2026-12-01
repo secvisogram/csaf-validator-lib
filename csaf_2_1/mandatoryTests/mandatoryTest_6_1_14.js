@@ -1,10 +1,8 @@
 import semver from 'semver'
-import { Ajv } from 'ajv/dist/jtd.js'
+import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 import { compareZonedDateTimes } from '../dateHelper.js'
 
 const { gt, valid } = semver
-
-const ajv = new Ajv()
 
 const revisionHistoryEntrySchema = /** @type {const} */ ({
   additionalProperties: true,

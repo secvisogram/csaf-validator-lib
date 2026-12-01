@@ -1,7 +1,5 @@
-import { Ajv } from 'ajv/dist/jtd.js'
+import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 import { deepEqual } from './shared/deepEqual.js'
-
-const ajv = new Ajv()
 
 const productIdentificationHelperSchema = /** @type {const} */ ({
   additionalProperties: true,

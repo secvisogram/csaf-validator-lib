@@ -1,4 +1,4 @@
-import { Ajv } from 'ajv/dist/jtd.js'
+import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 import {
   initVers,
   isSupportedVersScheme,
@@ -6,8 +6,6 @@ import {
 } from '../shared/productVersionRangeHelper/versRangesOverlap.js'
 import { initVls, isValidVls } from '../shared/productVersionRangeHelper/vls.js'
 import { isVersFormat } from '../shared/productVersionRangeHelper/productVersionRange.js'
-
-const ajv = new Ajv()
 
 const branchSchema = /** @type {const} */ ({
   additionalProperties: true,

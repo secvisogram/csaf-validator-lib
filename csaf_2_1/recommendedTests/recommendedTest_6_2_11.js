@@ -1,7 +1,5 @@
-import { Ajv } from 'ajv/dist/jtd.js'
+import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 import { isCanonicalUrl } from '#lib/shared/urlHelper.js'
-
-const ajv = new Ajv()
 
 const referenceSchema = /** @type {const} */ ({
   additionalProperties: true,

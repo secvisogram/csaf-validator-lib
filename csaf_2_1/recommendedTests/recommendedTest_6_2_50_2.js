@@ -1,4 +1,4 @@
-import { Ajv } from 'ajv/dist/jtd.js'
+import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 import {
   branchSchema,
   collectCtpvrsByProductId,
@@ -9,8 +9,6 @@ import {
 } from '../shared/productVersionRangeHelper/productVersionRange.js'
 import { initVls, isValidVls } from '../shared/productVersionRangeHelper/vls.js'
 import { createVlsOverlapChecker } from '../shared/productVersionRangeHelper/vlsRangesOverlap.js'
-
-const ajv = new Ajv()
 
 /*
   This is the jtd schema that needs to match the input document so that the
