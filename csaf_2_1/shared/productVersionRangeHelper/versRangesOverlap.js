@@ -27,7 +27,9 @@ export async function initVers() {
 async function load() {
   const lib = await import('@csaf-rs/vers-rs')
   // the node build initializes itself, the browser build has to be initialized
-  await lib.default()
+  if (typeof process === 'undefined' || !process.versions?.node) {
+    await lib.default()
+  }
   return lib
 }
 
@@ -73,6 +75,16 @@ function parseVers(range) {
  */
 export function isValidVers(range) {
   return parseVers(range) !== undefined
+}
+
+/**
+ * Checks whether `scheme` is a versioning scheme supported by vers-rs.
+ *
+ * @param {string} scheme
+ * @returns {boolean} whether vers-rs can validate versions of this scheme
+ */
+export function isSupportedVersScheme(scheme) {
+  return versRs?.supported_schemes().includes(scheme) ?? false
 }
 
 /** Schemes whose versions follow MAJOR.MINOR.PATCH[-PRERELEASE][+BUILD]. */

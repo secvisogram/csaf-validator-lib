@@ -1,7 +1,5 @@
-import { Ajv } from 'ajv/dist/jtd.js'
+import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 import { containsMultipleUnescapedStars } from './shared/wildcardUtils.js'
-
-const ajv = new Ajv()
 
 const fullProductNameSchema = /** @type {const} */ ({
   additionalProperties: true,
