@@ -1,4 +1,4 @@
-import { Ajv } from 'ajv/dist/jtd.js'
+import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 import {
   branchSchema,
   collectCtpvrsByProductId,
@@ -7,14 +7,12 @@ import {
   isPvss,
 } from '../shared/productVersionRangeHelper/productVersionRange.js'
 import { initVls, isValidVls } from '../shared/productVersionRangeHelper/vls.js'
-import { createVlsOverlapChecker } from '../shared/productVersionRangeHelper/vlsRangesOverlap.js'
+import { createVlsContainsChecker } from '../shared/productVersionRangeHelper/vlsRangesOverlap.js'
 import {
   initVers,
   isValidVers,
   versRangeContainsVersion,
 } from '../shared/productVersionRangeHelper/versRangesOverlap.js'
-
-const ajv = new Ajv()
 
 /*
   This is the jtd schema that needs to match the input document so that the
@@ -87,7 +85,9 @@ export async function recommendedTest_6_2_50_3(doc) {
   await Promise.all([initVers(), initVls()])
 
   // Shared across vulnerabilities so each range and version pair is evaluated only once.
-  const vlsRangesOverlap = createVlsOverlapChecker()
+  const vlsContains = createVlsContainsChecker()
+  /** @type {Map<string, Map<string, boolean>>} */
+  const versCache = new Map()
 
   /**
    * Whether the product version lies within the range (vers or legacy vls).
@@ -97,10 +97,20 @@ export async function recommendedTest_6_2_50_3(doc) {
    */
   const rangeContainsVersion = (range, version) => {
     if (/^\s*vers:/.test(range)) {
-      return versRangeContainsVersion(range, version)
+      let byVersion = versCache.get(range)
+      if (byVersion === undefined) {
+        byVersion = new Map()
+        versCache.set(range, byVersion)
+      }
+      let result = byVersion.get(version)
+      if (result === undefined) {
+        result = versRangeContainsVersion(range, version)
+        byVersion.set(version, result)
+      }
+      return result
     }
     return !isValidVers(range) && isValidVls(range)
-      ? vlsRangesOverlap(range, version.trim())
+      ? vlsContains(range, version)
       : false
   }
 

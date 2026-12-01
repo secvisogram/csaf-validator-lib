@@ -349,6 +349,9 @@ The following tests are not yet implemented and therefore missing:
 
 **Mandatory Tests**
 
+- Mandatory Test 6.1.60.2
+- Mandatory Test 6.1.60.3
+
 **Recommended Tests**
 
 - Recommended Test 6.2.20

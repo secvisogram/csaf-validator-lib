@@ -190,6 +190,72 @@ export function vlsRangesOverlap(a, b) {
 }
 
 /**
+ * Creates a memoized check whether a single version lies within a vls range.
+ * Ranges are parsed once; each version is only compared against the boundaries
+ * of the range, without building a combined boundary list.
+ *
+ * Returns `false` if the range is not valid vls or the versions are not
+ * comparable, like {@link vlsRangesOverlap}.
+ *
+ * @returns {(range: string, version: string) => boolean}
+ */
+export function createVlsContainsChecker() {
+  /** @type {Map<string, { constraints: Constraint[], boundaries: string[] } | null>} */
+  const ranges = new Map()
+  /** @type {Map<string, Map<string, boolean>>} */
+  const results = new Map()
+
+  /** @param {string} range */
+  const prepare = (range) => {
+    let prepared = ranges.get(range)
+    if (prepared === undefined) {
+      const constraints = parseVls(range)
+      const boundaries =
+        constraints && sortVersions(constraints.map((c) => c.version))
+      prepared = constraints && boundaries ? { constraints, boundaries } : null
+      ranges.set(range, prepared)
+    }
+    return prepared
+  }
+
+  return (range, version) => {
+    let byVersion = results.get(range)
+    if (byVersion === undefined) {
+      byVersion = new Map()
+      results.set(range, byVersion)
+    }
+    let result = byVersion.get(version)
+    if (result === undefined) {
+      result = contains(prepare(range), version.trim())
+      byVersion.set(version, result)
+    }
+    return result
+  }
+}
+
+/**
+ * @param {{ constraints: Constraint[], boundaries: string[] } | null} prepared
+ * @param {string} version
+ * @returns {boolean}
+ */
+function contains(prepared, version) {
+  if (!prepared || !/^[^<>=!|*\s]+$/.test(version)) return false
+  if (!/[a-z0-9]/i.test(version)) return false
+  const { constraints, boundaries } = prepared
+
+  let below = 0
+  let equal = false
+  for (const boundary of boundaries) {
+    const comparison = compareVersions(boundary, version)
+    if (comparison === undefined) return false
+    if (comparison < 0) below++
+    else if (comparison === 0) equal = true
+  }
+  const position = equal ? 2 * below + 1 : 2 * below
+  return inRange(constraints, boundaries, position)
+}
+
+/**
  * Creates a memoized version of {@link vlsRangesOverlap}. The result is
  * symmetric, so a pair is cached regardless of argument order.
  *
