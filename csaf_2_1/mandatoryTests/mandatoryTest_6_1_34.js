@@ -1,11 +1,9 @@
-import { Ajv } from 'ajv/dist/jtd.js'
+import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 
 /*
   The maximum allowed nesting level of branches.
  */
 const MAX_DEPTH = 30
-
-const ajv = new Ajv()
 
 const branchSchema = /** @type {const} */ ({
   additionalProperties: true,

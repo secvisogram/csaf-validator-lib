@@ -8,13 +8,10 @@ import isBrowserRuntime from '../shared/isBrowserRuntime.js'
  * Once all tests are implemented for CSAF 2.1 this should be deleted.
  */
 const excluded = [
-  '6.1.50',
   '6.1.53',
   '6.1.60.2',
   '6.1.60.3',
   '6.2.20',
-  '6.2.24',
-  '6.2.39.1',
   '6.2.50.3',
   '6.2.51',
   '6.2.54.1',
