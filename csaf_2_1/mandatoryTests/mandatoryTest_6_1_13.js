@@ -1,9 +1,7 @@
 import pkgURL from 'packageurl-js'
-import { Ajv } from 'ajv/dist/jtd.js'
+import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 
 const { PackageURL } = pkgURL
-
-const ajv = new Ajv()
 
 const branchSchema = /** @type {const} */ ({
   additionalProperties: true,

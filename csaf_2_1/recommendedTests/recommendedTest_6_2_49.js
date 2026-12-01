@@ -1,7 +1,5 @@
-import { Ajv } from 'ajv/dist/jtd.js'
+import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 import { walkPath } from '../../lib/walkPaths.js'
-
-const ajv = new Ajv()
 
 const branchSchema = /** @type {const} */ ({
   additionalProperties: true,
