@@ -1,4 +1,5 @@
 import { jtdAjv } from '#lib/jtdAjv.js'
+// oxlint-disable-next-line no-restricted-imports
 import { Ajv2020 } from 'ajv/dist/2020.js'
 import addFormats from 'ajv-formats'
 import cvss_v2_0 from '../../schemas/cvss-v2.0.js'
