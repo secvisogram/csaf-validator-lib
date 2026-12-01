@@ -1,6 +1,4 @@
-import { Ajv } from 'ajv/dist/jtd.js'
-
-const ajv = new Ajv()
+import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 
 const branchSchema = /** @type {const} */ ({
   additionalProperties: true,
