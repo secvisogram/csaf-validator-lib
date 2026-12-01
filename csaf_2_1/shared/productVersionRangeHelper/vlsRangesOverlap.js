@@ -26,6 +26,22 @@ function parseVls(range) {
   return constraints
 }
 
+/** @type {Map<string, { prerelease: boolean, segments: string[] }>} */
+const tokenCache = new Map()
+
+/** @param {string} version */
+function tokenize(version) {
+  let tokens = tokenCache.get(version)
+  if (tokens === undefined) {
+    tokens = {
+      prerelease: PRERELEASE_SUFFIX.test(version),
+      segments: Array.from(version.matchAll(/\d+|[a-z]+/gi), (m) => m[0]),
+    }
+    tokenCache.set(version, tokens)
+  }
+  return tokens
+}
+
 /**
  * Best-effort comparison of versions of unknown scheme. Numeric segments
  * compare numerically, alphabetic ones case-insensitively. A missing segment
@@ -37,9 +53,11 @@ function parseVls(range) {
  * @returns {number | undefined} `undefined` if the versions are not comparable
  */
 function compareVersions(a, b) {
-  if (PRERELEASE_SUFFIX.test(a) || PRERELEASE_SUFFIX.test(b)) return undefined
-  const segmentsA = Array.from(a.matchAll(/\d+|[a-z]+/gi), (m) => m[0])
-  const segmentsB = Array.from(b.matchAll(/\d+|[a-z]+/gi), (m) => m[0])
+  const tokensA = tokenize(a)
+  const tokensB = tokenize(b)
+  if (tokensA.prerelease || tokensB.prerelease) return undefined
+  const segmentsA = tokensA.segments
+  const segmentsB = tokensB.segments
   const length = Math.max(segmentsA.length, segmentsB.length)
 
   for (let i = 0; i < length; i++) {
@@ -54,8 +72,14 @@ function compareVersions(a, b) {
 
     let result
     if (numericA) {
-      const diff = BigInt(segmentA ?? 0) - BigInt(segmentB ?? 0)
-      result = diff < 0n ? -1 : diff > 0n ? 1 : 0
+      const x = segmentA ?? '0'
+      const y = segmentB ?? '0'
+      // BigInt is only needed for numbers beyond the safe integer range
+      const diff =
+        x.length < 16 && y.length < 16
+          ? Number(x) - Number(y)
+          : BigInt(x) - BigInt(y)
+      result = diff < 0 ? -1 : diff > 0 ? 1 : 0
     } else {
       const lowerA = segmentA.toLowerCase()
       const lowerB = segmentB.toLowerCase()

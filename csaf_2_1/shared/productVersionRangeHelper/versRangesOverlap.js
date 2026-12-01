@@ -256,8 +256,7 @@ export function lowest(scheme) {
  * The version is passed as is (no VERS escaping needed). Returns `false` if the
  * range is not valid VERS or the version cannot be evaluated.
  *
- * The range is parsed again for each call because `contains` consumes the
- * parsed range.
+ * The parsed range is cached and reused, as it is plain data.
  *
  * @param {string} range
  * @param {string} version
@@ -266,7 +265,7 @@ export function lowest(scheme) {
 export function versRangeContainsVersion(range, version) {
   try {
     return /** @type {typeof import('@csaf-rs/vers-rs')} */ (versRs).contains(
-      /** @type {any} */ (versRs?.parse(range.trim())),
+      /** @type {any} */ (parseVers(range)),
       version.trim()
     )
   } catch {
