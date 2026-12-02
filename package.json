@@ -150,7 +150,7 @@
   "devDependencies": {
     "@types/json-pointer": "^1.0.31",
     "@types/lodash": "^4.17.28",
-    "@types/node": "^24.1.0",
+    "@types/node": "^26.6.6",
     "@types/prettier": "^2.7.3",
     "@types/semver": "^7.5.0",
     "@types/xml2js": "^0.4.11",
