@@ -1,3 +1,4 @@
+// oxlint-disable-next-line no-restricted-imports
 import { Ajv } from 'ajv'
 import * as informativeTests from '../informativeTests.js'
 import * as mandatoryTests from '../mandatoryTests.js'
