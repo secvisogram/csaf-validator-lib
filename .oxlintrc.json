@@ -1,0 +1,28 @@
+{
+  "plugins": [],
+  "categories": { "correctness": "off" },
+  "rules": {
+    "no-restricted-imports": [
+      "error",
+      {
+        "patterns": [
+          {
+            "regex": "^ajv($|/.+$)",
+            "allowTypeImports": true,
+            "message": "Do not create Ajv instances per module, each one recompiles the meta-schema at import time. Use jtdAjv from #lib/jtdAjv.js, or an existing Ajv2020 instance."
+          }
+        ]
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": [
+        "lib/jtdAjv.js",
+        "lib/shared/csafAjv.js",
+        "csaf_2_1/csafAjv.js",
+      ],
+      "rules": { "no-restricted-imports": "off" }
+    }
+  ]
+}

@@ -1,10 +1,8 @@
-import { Ajv } from 'ajv/dist/jtd.js'
+import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 import {
   initVls,
   isSingleVersionRange,
 } from '../shared/productVersionRangeHelper/vls.js'
-
-const ajv = new Ajv()
 
 const branchSchema = /** @type {const} */ ({
   additionalProperties: true,

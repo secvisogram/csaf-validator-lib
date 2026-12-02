@@ -1,4 +1,4 @@
-import { Ajv } from 'ajv/dist/jtd.js'
+import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 import { parse } from '#lib/spdx/spdx.js'
 import { exceptions, licenses } from '@secvisogram/license-deprecation-list'
 /** @typedef {import('@secvisogram/license-deprecation-list').LicenseEntry} LicenseEntry */
@@ -7,8 +7,6 @@ import {
   getTranslationInDocumentLang,
   isLangSpecifiedAndNotEnglish,
 } from '../../lib/shared/languageSpecificTranslation.js'
-
-const ajv = new Ajv()
 
 /*
   This is the jtd schema that needs to match the input document so that the

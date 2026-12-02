@@ -1,10 +1,8 @@
-import { Ajv } from 'ajv/dist/jtd.js'
+import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 import {
   isSpecialPurposeSsvcNamespace,
   isUnregisteredNamespace,
 } from '../shared/ssvcNamespaces.js'
-
-const ajv = new Ajv()
 
 const inputSchema = /** @type {const} */ ({
   additionalProperties: true,

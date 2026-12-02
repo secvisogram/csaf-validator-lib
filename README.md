@@ -349,16 +349,13 @@ The following tests are not yet implemented and therefore missing:
 
 **Mandatory Tests**
 
-- Mandatory Test 6.1.27.13
+- Mandatory Test 6.1.60.2
+- Mandatory Test 6.1.60.3
 
 **Recommended Tests**
 
 - Recommended Test 6.2.20
-- Recommended Test 6.2.24
-- Recommended Test 6.2.31
 - Recommended Test 6.2.38
-- Recommended Test 6.2.39.1
-- Recommended Test 6.2.50.3
 - Recommended Test 6.2.51
 - Recommended Test 6.2.54.1
 - Recommended Test 6.2.54.2
@@ -513,18 +510,21 @@ export const recommendedTest_6_2_19: DocumentTest
 export const recommendedTest_6_2_21: DocumentTest
 export const recommendedTest_6_2_22: DocumentTest
 export const recommendedTest_6_2_23: DocumentTest
+export const recommendedTest_6_2_24: DocumentTest
 export const recommendedTest_6_2_25: DocumentTest
 export const recommendedTest_6_2_26: DocumentTest
 export const recommendedTest_6_2_27: DocumentTest
 export const recommendedTest_6_2_28: DocumentTest
 export const recommendedTest_6_2_29: DocumentTest
 export const recommendedTest_6_2_30: DocumentTest
+export const recommendedTest_6_2_31: DocumentTest
 export const recommendedTest_6_2_32: DocumentTest
 export const recommendedTest_6_2_33: DocumentTest
 export const recommendedTest_6_2_34: DocumentTest
 export const recommendedTest_6_2_35: DocumentTest
 export const recommendedTest_6_2_36: DocumentTest
 export const recommendedTest_6_2_37: DocumentTest
+export const recommendedTest_6_2_39_1: DocumentTest
 export const recommendedTest_6_2_39_2: DocumentTest
 export const recommendedTest_6_2_39_3: DocumentTest
 export const recommendedTest_6_2_39_4: DocumentTest
@@ -549,6 +549,7 @@ export const recommendedTest_6_2_48: DocumentTest
 export const recommendedTest_6_2_49: DocumentTest
 export const recommendedTest_6_2_50_1: DocumentTest
 export const recommendedTest_6_2_50_2: DocumentTest
+export const recommendedTest_6_2_50_3: DocumentTest
 export const recommendedTest_6_2_52: DocumentTest
 export const recommendedTest_6_2_53: DocumentTest
 export const recommendedTest_6_2_54_3: DocumentTest
