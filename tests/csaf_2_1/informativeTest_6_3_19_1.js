@@ -87,6 +87,77 @@ describe.skipIf(isBrowserRuntime)('informativeTest_6_3_19_1', function () {
     ])
   })
 
+  it('reports the expected message and ignores different schemes', async function () {
+    const result = await informativeTest_6_3_19_1({
+      ...vendor([
+        leaf('vers:semver/>1.0.0|<5.0.0', 'A'),
+        leaf('vers:semver/>3.0.0|<7.0.0', 'B'),
+        leaf('vers:npm/>3.0.0|<7.0.0', 'C'),
+      ]),
+      vulnerabilities: [
+        { product_status: { known_affected: ['A', 'B', 'C'] } },
+      ],
+    })
+    expect(result.infos).to.deep.equal([
+      {
+        instancePath: '/vulnerabilities/0/product_status',
+        message:
+          'Product version range "vers:semver/>1.0.0|<5.0.0" of A overlaps with "vers:semver/>3.0.0|<7.0.0" of B, which belongs to the same product status group.',
+      },
+    ])
+  })
+
+  it('reports overlaps between non-identical groups sharing a status group', async function () {
+    const result = await informativeTest_6_3_19_1({
+      ...vendor([
+        leaf('vers:semver/>1.0.0|<5.0.0', 'A'),
+        leaf('vers:semver/>3.0.0|<7.0.0', 'B'),
+      ]),
+      vulnerabilities: [
+        { product_status: { first_affected: ['A'], last_affected: ['B'] } },
+      ],
+    })
+    expect(result.infos).to.have.length(1)
+
+    const fixed = await informativeTest_6_3_19_1({
+      ...vendor([
+        leaf('vers:semver/>1.0.0|<5.0.0', 'A'),
+        leaf('vers:semver/>3.0.0|<7.0.0', 'B'),
+      ]),
+      vulnerabilities: [
+        { product_status: { first_fixed: ['A'], fixed: ['B'] } },
+      ],
+    })
+    expect(fixed.infos).to.have.length(1)
+  })
+
+  it('does not compare ranges under different parents', async function () {
+    const result = await informativeTest_6_3_19_1({
+      product_tree: {
+        branches: [
+          {
+            category: 'vendor',
+            name: 'Example Company',
+            branches: [
+              {
+                category: 'product_name',
+                name: 'P1',
+                branches: [leaf('vers:semver/>1.0.0|<5.0.0', 'A')],
+              },
+              {
+                category: 'product_name',
+                name: 'P2',
+                branches: [leaf('vers:semver/>3.0.0|<7.0.0', 'B')],
+              },
+            ],
+          },
+        ],
+      },
+      vulnerabilities: [{ product_status: { known_affected: ['A', 'B'] } }],
+    })
+    expect(result.infos).to.have.length(0)
+  })
+
   it('does not compare a product with itself', async function () {
     const result = await informativeTest_6_3_19_1({
       ...vendor([

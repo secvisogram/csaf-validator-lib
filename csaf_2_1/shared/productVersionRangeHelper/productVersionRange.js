@@ -198,6 +198,32 @@ export function collectVersLeafPvrss(productCtpvr) {
 }
 
 /**
+ * Names of all `CTPVR`s and their `PVRSS+l-vers` siblings.
+ *
+ * @param {Map<string, ProductCtpvr[]>} ctpvrsByProductId
+ * @returns {Set<string>}
+ */
+export function collectVersRangeNames(ctpvrsByProductId) {
+  /** @type {Set<string>} */
+  const names = new Set()
+  /** @type {Set<Sibling[]>} */
+  const visited = new Set()
+  for (const productCtpvrs of ctpvrsByProductId.values()) {
+    for (const productCtpvr of productCtpvrs) {
+      if (productCtpvr.ctpvr.name !== undefined) {
+        names.add(productCtpvr.ctpvr.name)
+      }
+      if (visited.has(productCtpvr.siblings)) continue
+      visited.add(productCtpvr.siblings)
+      for (const { name } of collectVersLeafPvrss(productCtpvr)) {
+        names.add(name)
+      }
+    }
+  }
+  return names
+}
+
+/**
  * Keeps only siblings whose name is a valid legacy "vls" range.
  *
  * @param {Sibling[]} siblings leaf siblings

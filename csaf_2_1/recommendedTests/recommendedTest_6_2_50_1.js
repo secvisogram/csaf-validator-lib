@@ -4,6 +4,7 @@ import {
   collectCtpvrsByProductId,
   collectProductStatusGroupsByProductId,
   collectVersLeafPvrss,
+  collectVersRangeNames,
 } from '../shared/productVersionRangeHelper/productVersionRange.js'
 import {
   createVersOverlapChecker,
@@ -84,7 +85,9 @@ export async function recommendedTest_6_2_50_1(doc) {
   await initVers()
 
   // Shared across vulnerabilities so each range pair is evaluated only once.
-  const versRangesOverlap = createVersOverlapChecker()
+  const versRangesOverlap = createVersOverlapChecker(
+    collectVersRangeNames(ctpvrsByProductId)
+  )
 
   doc.vulnerabilities.forEach((vulnerability, vulnerabilityIndex) => {
     const productStatus = vulnerability.product_status

@@ -1,17 +1,16 @@
-import { Ajv } from 'ajv/dist/jtd.js'
+import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 import {
   branchSchema,
   collectCtpvrsByProductId,
   collectProductStatusGroupsByProductId,
   collectVersLeafPvrss,
+  collectVersRangeNames,
 } from '../shared/productVersionRangeHelper/productVersionRange.js'
 import {
   createVersOverlapChecker,
   initVers,
   isValidVers,
 } from '../shared/productVersionRangeHelper/versRangesOverlap.js'
-
-const ajv = new Ajv()
 
 const inputSchema = /** @type {const} */ ({
   additionalProperties: true,
@@ -79,7 +78,9 @@ export async function informativeTest_6_3_19_1(doc) {
   await initVers()
 
   // Shared across vulnerabilities so each range pair is evaluated only once.
-  const versRangesOverlap = createVersOverlapChecker()
+  const versRangesOverlap = createVersOverlapChecker(
+    collectVersRangeNames(ctpvrsByProductId)
+  )
 
   doc.vulnerabilities.forEach((vulnerability, vulnerabilityIndex) => {
     const productStatus = vulnerability.product_status
@@ -132,12 +133,14 @@ export async function informativeTest_6_3_19_1(doc) {
               break
             }
           }
-          if (!sharesGroup || !versRangesOverlap(rangeName, sibling.name)) {
-            continue
-          }
+          if (!sharesGroup) continue
 
-          const pair = JSON.stringify([productId, sibling.productId].sort())
+          const pair =
+            productId < sibling.productId
+              ? `${productId}\0${sibling.productId}`
+              : `${sibling.productId}\0${productId}`
           if (reportedPairs.has(pair)) continue
+          if (!versRangesOverlap(rangeName, sibling.name)) continue
           reportedPairs.add(pair)
 
           ctx.infos.push({

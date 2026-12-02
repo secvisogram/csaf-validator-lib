@@ -288,9 +288,13 @@ export function versRangeContainsVersion(range, version) {
  * membership checks of single versions, so it should be reused for many
  * comparisons.
  *
+ * If `ranges` are passed, they are indexed up front, which makes comparing
+ * two of them cheap (see `buildOverlapIndex`).
+ *
+ * @param {Iterable<string>} [ranges] ranges to index
  * @returns {(a: string, b: string) => boolean}
  */
-export function createVersOverlapChecker() {
+export function createVersOverlapChecker(ranges = []) {
   /** @type {Map<string, Map<string, boolean>>} */
   const membership = new Map()
   /** @type {Map<string, Map<string, boolean>>} */
@@ -327,7 +331,21 @@ export function createVersOverlapChecker() {
     return candidates
   }
 
+  const index = buildOverlapIndex(ranges, cachedInRange, cachedCandidates)
+
   return (a, b) => {
+    const indexedA = index.get(a.trim())
+    const indexedB = index.get(b.trim())
+    if (indexedA && indexedB) {
+      if (
+        indexedA.scheme !== indexedB.scheme ||
+        !intervalsIntersect(indexedA.intervals, indexedB.intervals)
+      ) {
+        return false
+      }
+      // the index can over-approximate (e.g. intdot `1` equals `1.0`)
+    }
+
     const [first, second] = a <= b ? [a, b] : [b, a]
     let bySecond = overlaps.get(first)
     if (!bySecond) {
@@ -341,6 +359,140 @@ export function createVersOverlapChecker() {
     }
     return result
   }
+}
+
+/**
+ * @typedef {{ scheme: string; intervals: Array<[number, number]> }} IndexedRange
+ *   `intervals`: sorted `[start, end)` ranks in which the range matches
+ */
+
+/**
+ * Orders the probe versions of each scheme once and turns every range into
+ * intervals over that order. Two ranges overlap if their intervals intersect,
+ * which needs no further vers-rs calls.
+ *
+ * @param {Iterable<string>} ranges
+ * @param {(range: string, version: string) => boolean} contains
+ * @param {(range: ParsedVers) => string[]} candidatesOf
+ * @returns {Map<string, IndexedRange>} by trimmed range
+ */
+function buildOverlapIndex(ranges, contains, candidatesOf) {
+  /** @type {Map<string, IndexedRange>} */
+  const index = new Map()
+  /** @type {Map<string, Map<string, ParsedVers>>} */
+  const rangesByScheme = new Map()
+  for (const range of ranges) {
+    const key = range.trim()
+    const parsed = parseVers(key)
+    if (!parsed || lowest(parsed.versioning_scheme) === undefined) continue
+    let ofScheme = rangesByScheme.get(parsed.versioning_scheme)
+    if (!ofScheme) {
+      ofScheme = new Map()
+      rangesByScheme.set(parsed.versioning_scheme, ofScheme)
+    }
+    ofScheme.set(key, parsed)
+  }
+
+  const versRsContains = /** @type {typeof import('@csaf-rs/vers-rs')} */ (
+    versRs
+  ).contains
+
+  for (const [scheme, ofScheme] of rangesByScheme) {
+    /** @type {Map<string, unknown>} */
+    const lessThanRanges = new Map()
+    /** @param {string} version */
+    const lessThanRange = (version) => {
+      let range = lessThanRanges.get(version)
+      if (!range) {
+        range = {
+          versioning_scheme: scheme,
+          constraints: [{ comparator: 'LessThan', version }],
+        }
+        lessThanRanges.set(version, range)
+      }
+      return range
+    }
+    /**
+     * @param {string} a
+     * @param {string} b
+     * @returns {boolean}
+     */
+    const lessThan = (a, b) =>
+      versRsContains(/** @type {any} */ (lessThanRange(b)), a)
+
+    /** @type {Set<string>} */
+    const versions = new Set()
+    for (const parsed of ofScheme.values()) {
+      for (const version of candidatesOf(parsed)) {
+        try {
+          lessThan(version, version)
+          versions.add(version)
+        } catch {
+          // not a version of this scheme
+        }
+      }
+    }
+
+    const sorted = [...versions].sort((a, b) =>
+      lessThan(a, b) ? -1 : lessThan(b, a) ? 1 : 0
+    )
+    /** @type {Map<string, number>} */
+    const ranks = new Map()
+    sorted.forEach((version, i) => {
+      ranks.set(
+        version,
+        i === 0
+          ? 0
+          : /** @type {number} */ (ranks.get(sorted[i - 1])) +
+              (lessThan(sorted[i - 1], version) ? 1 : 0)
+      )
+    })
+
+    for (const [key, parsed] of ofScheme) {
+      /** @type {Map<number, boolean>} */
+      const matchByRank = new Map()
+      for (const version of candidatesOf(parsed)) {
+        const rank = ranks.get(version)
+        if (rank !== undefined && !matchByRank.has(rank)) {
+          matchByRank.set(rank, contains(key, version))
+        }
+      }
+      /** @type {Array<[number, number]>} */
+      const intervals = []
+      const points = [...matchByRank].sort((a, b) => a[0] - b[0])
+      points.forEach(([rank, matches], i) => {
+        if (!matches) return
+        const last = intervals[intervals.length - 1]
+        if (last && last[1] === rank) {
+          last[1] = points[i + 1]?.[0] ?? Infinity
+        } else {
+          // nothing is probed below the first point, it applies to all lower ranks
+          intervals.push([
+            i === 0 ? -Infinity : rank,
+            points[i + 1]?.[0] ?? Infinity,
+          ])
+        }
+      })
+      index.set(key, { scheme, intervals })
+    }
+  }
+  return index
+}
+
+/**
+ * @param {Array<[number, number]>} a
+ * @param {Array<[number, number]>} b
+ * @returns {boolean}
+ */
+function intervalsIntersect(a, b) {
+  let i = 0
+  let j = 0
+  while (i < a.length && j < b.length) {
+    if (Math.max(a[i][0], b[j][0]) < Math.min(a[i][1], b[j][1])) return true
+    if (a[i][1] < b[j][1]) i++
+    else j++
+  }
+  return false
 }
 
 /**

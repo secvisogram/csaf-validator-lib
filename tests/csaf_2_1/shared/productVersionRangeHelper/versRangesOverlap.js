@@ -229,6 +229,69 @@ describe.skipIf(isBrowserRuntime)('versRangesOverlap', function () {
     ).to.equal(true)
   })
 
+  it('indexed ranges give the same results as probing', function () {
+    let seed = 42
+    const random = (/** @type {number} */ max) => {
+      seed = (seed * 1664525 + 1013904223) % 4294967296
+      return seed % max
+    }
+    const comparators = ['>', '>=', '<', '<=', '=', '!=']
+    /** @type {Record<string, () => string>} */
+    const versionOf = {
+      semver: () =>
+        `${random(4)}.${random(3)}.${random(3)}${
+          random(4) === 0 ? '-alpha' : ''
+        }`,
+      npm: () => `${random(4)}.${random(3)}.${random(3)}`,
+      cargo: () => `${random(4)}.${random(3)}.${random(3)}`,
+      intdot: () =>
+        `${random(4)}${random(2) ? `.${random(3)}` : ''}${
+          random(3) === 0 ? `.${random(2)}` : ''
+        }`,
+      deb: () => `${random(4)}.${random(3)}${random(3) === 0 ? '-1' : ''}`,
+    }
+    const schemes = Object.keys(versionOf)
+    /** @type {string[]} */
+    const ranges = ['vers:semver/*', 'vers:semver/>%', 'vers:semver/<1.0.0']
+    for (let i = 0; i < 120; i++) {
+      const scheme = schemes[random(schemes.length)]
+      const constraints = Array.from({ length: 1 + random(4) }, () => {
+        const comparator = comparators[random(comparators.length)]
+        return `${comparator}${versionOf[scheme]()}`
+      })
+      ranges.push(`vers:${scheme}/${constraints.join('|')}`)
+    }
+
+    const indexed = createVersOverlapChecker(ranges)
+    for (const a of ranges) {
+      for (const b of ranges) {
+        expect(indexed(a, b), `${a} ${b}`).to.equal(versRangesOverlap(a, b))
+      }
+    }
+  })
+
+  it('indexed ranges handle equal versions of different depth and versions below lowest', function () {
+    /** @type {[string, string, boolean][]} */
+    const pairs = [
+      ['vers:intdot/<=1', 'vers:intdot/>1.0', false],
+      ['vers:intdot/<=1.0', 'vers:intdot/>1.0.0', false],
+      ['vers:intdot/<=2.0', 'vers:intdot/>2.0.0', false],
+      ['vers:intdot/1', 'vers:intdot/!=1.0', false],
+      ['vers:intdot/<=1', 'vers:intdot/>=1.0', true],
+      ['vers:deb/~', 'vers:deb/<2:0.1', true],
+      ['vers:deb/~', 'vers:deb/<0', true],
+      ['vers:deb/<=~|!=1', 'vers:deb/!=1.0-1', true],
+      [' vers:intdot/>1|<3 ', 'vers:intdot/>2', true],
+    ]
+    const ranges = pairs.flatMap(([a, b]) => [a, b])
+    const indexed = createVersOverlapChecker(ranges)
+    for (const [a, b, expected] of pairs) {
+      expect(indexed(a, b), `${a} ${b}`).to.equal(expected)
+      expect(indexed(b, a), `${b} ${a}`).to.equal(expected)
+      expect(versRangesOverlap(a, b), `${a} ${b}`).to.equal(expected)
+    }
+  })
+
   it('createVersOverlapChecker is symmetric and consistent', function () {
     const overlaps = createVersOverlapChecker()
     /** @type {[string, string, boolean][]} */
