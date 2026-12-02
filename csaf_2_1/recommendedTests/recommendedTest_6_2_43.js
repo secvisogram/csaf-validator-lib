@@ -1,5 +1,4 @@
-import { Ajv } from 'ajv/dist/jtd.js'
-const ajv = new Ajv()
+import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 
 /*
   This is the jtd schema that needs to match the input document so that the

@@ -1,8 +1,6 @@
-import { Ajv } from 'ajv/dist/jtd.js'
+import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 import { isValidVers } from './versRangesOverlap.js'
 import { isValidVls } from './vls.js'
-
-const ajv = new Ajv()
 
 /** @type {WeakMap<Sibling[], VersLeafPvrss[]>} */
 const versLeafPvrssBySiblings = new WeakMap()
