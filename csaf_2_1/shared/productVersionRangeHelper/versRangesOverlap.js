@@ -25,27 +25,12 @@ export async function initVers() {
  * @returns {Promise<typeof import('@csaf-rs/vers-rs')>}
  */
 async function load() {
+  const lib = await import('@csaf-rs/vers-rs')
+  // the node build initializes itself, the browser build has to be initialized
   if (typeof process === 'undefined' || !process.versions?.node) {
-    return import('@csaf-rs/vers-rs')
+    await lib.default()
   }
-  // Node.js only supports importing .wasm modules natively since 22.19 / 24.5,
-  // so the module is instantiated manually
-  // @ts-expect-error the package ships no declaration for this internal file
-  const bg = await import('@csaf-rs/vers-rs/vers_rs_bg.js')
-  const { readFile } = await import(
-    /* webpackIgnore: true */ 'node:fs/promises'
-  )
-  const wasmUrl = new URL(
-    'vers_rs_bg.wasm',
-    import.meta.resolve('@csaf-rs/vers-rs')
-  )
-  const { instance } = await WebAssembly.instantiate(await readFile(wasmUrl), {
-    './vers_rs_bg.js': bg,
-  })
-  bg.__wbg_set_wasm(instance.exports)
-  const start = /** @type {() => void} */ (instance.exports.__wbindgen_start)
-  start()
-  return /** @type {typeof import('@csaf-rs/vers-rs')} */ (bg)
+  return lib
 }
 
 /**
@@ -90,6 +75,16 @@ function parseVers(range) {
  */
 export function isValidVers(range) {
   return parseVers(range) !== undefined
+}
+
+/**
+ * Checks whether `scheme` is a versioning scheme supported by vers-rs.
+ *
+ * @param {string} scheme
+ * @returns {boolean} whether vers-rs can validate versions of this scheme
+ */
+export function isSupportedVersScheme(scheme) {
+  return versRs?.supported_schemes().includes(scheme) ?? false
 }
 
 /** Schemes whose versions follow MAJOR.MINOR.PATCH[-PRERELEASE][+BUILD]. */
@@ -257,17 +252,25 @@ export function lowest(scheme) {
 }
 
 /**
- * Checks whether `version` is within `range`. The range is parsed again for
- * each call because `contains` consumes the parsed range.
+ * Determines whether a single version lies within a range in the VERS syntax.
+ * The version is passed as is (no VERS escaping needed). Returns `false` if the
+ * range is not valid VERS or the version cannot be evaluated.
+ *
+ * The parsed range is cached and reused, as it is plain data.
  *
  * @param {string} range
  * @param {string} version
+ * @returns {boolean}
  */
-function inRange(range, version) {
-  return /** @type {typeof import('@csaf-rs/vers-rs')} */ (versRs).contains(
-    /** @type {any} */ (versRs?.parse(range.trim())),
-    version
-  )
+export function versRangeContainsVersion(range, version) {
+  try {
+    return /** @type {typeof import('@csaf-rs/vers-rs')} */ (versRs).contains(
+      /** @type {any} */ (parseVers(range)),
+      version.trim()
+    )
+  } catch {
+    return false
+  }
 }
 
 /**
@@ -305,11 +308,7 @@ export function createVersOverlapChecker() {
     }
     let result = byVersion.get(version)
     if (result === undefined) {
-      try {
-        result = inRange(range, version)
-      } catch {
-        result = false
-      }
+      result = versRangeContainsVersion(range, version)
       byVersion.set(version, result)
     }
     return result
@@ -368,11 +367,5 @@ function computeOverlap(a, b, contains) {
  * @returns {boolean}
  */
 export function versRangesOverlap(a, b) {
-  return computeOverlap(a, b, (range, version) => {
-    try {
-      return inRange(range, version)
-    } catch {
-      return false
-    }
-  })
+  return computeOverlap(a, b, versRangeContainsVersion)
 }

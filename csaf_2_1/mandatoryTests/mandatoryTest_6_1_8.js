@@ -1,12 +1,11 @@
-import { Ajv } from 'ajv/dist/jtd.js'
+import { jtdAjv } from '#lib/jtdAjv.js'
+// oxlint-disable-next-line no-restricted-imports
 import { Ajv2020 } from 'ajv/dist/2020.js'
 import addFormats from 'ajv-formats'
 import cvss_v2_0 from '../../schemas/cvss-v2.0.js'
 import cvss_v3_0 from '../../schemas/cvss-v3.0.js'
 import cvss_v3_1 from '../../schemas/cvss-v3.1.js'
 import csafAjv from '../csafAjv.js'
-
-const jtdAjv = new Ajv()
 
 /**
   The referenced FIRST.org CVSS v2.0/v3.0/v3.1 schemas don't set

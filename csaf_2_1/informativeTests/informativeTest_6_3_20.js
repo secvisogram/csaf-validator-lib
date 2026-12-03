@@ -1,7 +1,5 @@
-import { Ajv } from 'ajv/dist/jtd.js'
+import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 import { entries } from '../../rvisc.js'
-
-const ajv = new Ajv()
 
 const registeredSystemNames = entries.map((entry) => entry.system_name)
 
