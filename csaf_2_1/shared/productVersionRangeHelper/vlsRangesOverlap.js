@@ -180,13 +180,44 @@ function inRange(constraints, boundaries, position) {
 }
 
 /**
+ * Candidate versions for a gap between two sorted boundaries. `index` is the
+ * index of the boundary above the gap.
+ *
+ * @param {string[]} boundaries
+ * @param {number} index
+ * @returns {string[]}
+ */
+function versionsInGap(boundaries, index) {
+  if (index > 0) {
+    const lower = boundaries[index - 1]
+    const candidates = [`${lower}a`]
+    for (let zeros = 0; zeros <= 5; zeros++) {
+      candidates.push(`${lower}.${'0.'.repeat(zeros)}1`)
+    }
+    return candidates
+  }
+  // below the first boundary: lower one numeric segment and cut the rest off
+  const { segments } = tokenize(boundaries[0])
+  /** @type {string[]} */
+  const candidates = []
+  segments.forEach((segment, i) => {
+    if (/^\d+$/.test(segment) && BigInt(segment) > 0n) {
+      const lowered = String(BigInt(segment) - 1n)
+      candidates.push([...segments.slice(0, i), lowered].join('.'))
+    }
+  })
+  return candidates
+}
+
+/**
  * Determines whether two product version ranges in the legacy "vls" syntax
  * (e.g. `>2.1.0|<4.2.0`) overlap, i.e. whether at least one version exists
  * that is in both ranges.
  *
- * This is a best-effort implementation: the versions have no known scheme.
- * If a range is not valid vls or the versions cannot be compared with each
- * other, `false` is returned so that no false positives are reported.
+ * This is a best-effort implementation, as the versions have no known scheme.
+ * An overlap is only reported if a version exists that is in both ranges.
+ * If a range is not valid vls or the versions cannot be compared, `false` is
+ * returned, so no false positives are reported.
  *
  * @param {string} a
  * @param {string} b
@@ -200,13 +231,23 @@ export function vlsRangesOverlap(a, b) {
   const boundaries = sortVersions(
     [...constraintsA, ...constraintsB].map((c) => c.version)
   )
-  if (!boundaries) return false
+  const boundariesA = sortVersions(constraintsA.map((c) => c.version))
+  const boundariesB = sortVersions(constraintsB.map((c) => c.version))
+  if (!boundaries || !boundariesA || !boundariesB) return false
+  const rangeA = { constraints: constraintsA, boundaries: boundariesA }
+  const rangeB = { constraints: constraintsB, boundaries: boundariesB }
 
   for (let position = 0; position <= 2 * boundaries.length; position++) {
     if (
-      inRange(constraintsA, boundaries, position) &&
-      inRange(constraintsB, boundaries, position)
+      !inRange(constraintsA, boundaries, position) ||
+      !inRange(constraintsB, boundaries, position)
     ) {
+      continue
+    }
+    // odd positions are boundary versions, even positions are gaps
+    if (position % 2 === 1) return true
+    const versions = versionsInGap(boundaries, position / 2)
+    if (versions.some((v) => contains(rangeA, v) && contains(rangeB, v))) {
       return true
     }
   }

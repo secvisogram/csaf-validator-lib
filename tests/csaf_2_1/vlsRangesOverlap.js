@@ -46,6 +46,17 @@ describe('vlsRangesOverlap', function () {
     ['>=1.0.0-beta|<1.0.0', '>=5.0|<6.0', false],
     ['>=1.0.0-rc1|<1.0.0', '>=0.1|<0.5', false],
     ['>=2.0.0-beta|<2.0.0', '>=2.0.0|<3.0.0', false],
+    ['<=0|>=5', '!=0', true],
+    ['<1', '<1', true],
+    ['<=1', '<=0.5', true],
+    ['<=0', '<=0', true],
+    ['>1|<1.0.0.1', '>1', true],
+    // no version exists below 0 or between 3 and 3.0a
+    ['<0', '<0', false],
+    ['<=0', '!=0', false],
+    ['<=0', '!=0.0', false],
+    ['<3.0a', '>3.0', false],
+    ['<2.0.0a', '>2', false],
   ]
 
   for (const [a, b, expected] of cases) {
