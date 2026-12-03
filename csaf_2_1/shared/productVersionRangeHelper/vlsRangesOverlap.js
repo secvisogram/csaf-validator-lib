@@ -26,6 +26,22 @@ function parseVls(range) {
   return constraints
 }
 
+/** @type {Map<string, { prerelease: boolean, segments: string[] }>} */
+const tokenCache = new Map()
+
+/** @param {string} version */
+function tokenize(version) {
+  let tokens = tokenCache.get(version)
+  if (tokens === undefined) {
+    tokens = {
+      prerelease: PRERELEASE_SUFFIX.test(version),
+      segments: Array.from(version.matchAll(/\d+|[a-z]+/gi), (m) => m[0]),
+    }
+    tokenCache.set(version, tokens)
+  }
+  return tokens
+}
+
 /**
  * Best-effort comparison of versions of unknown scheme. Numeric segments
  * compare numerically, alphabetic ones case-insensitively. A missing segment
@@ -37,9 +53,11 @@ function parseVls(range) {
  * @returns {number | undefined} `undefined` if the versions are not comparable
  */
 function compareVersions(a, b) {
-  if (PRERELEASE_SUFFIX.test(a) || PRERELEASE_SUFFIX.test(b)) return undefined
-  const segmentsA = Array.from(a.matchAll(/\d+|[a-z]+/gi), (m) => m[0])
-  const segmentsB = Array.from(b.matchAll(/\d+|[a-z]+/gi), (m) => m[0])
+  const tokensA = tokenize(a)
+  const tokensB = tokenize(b)
+  if (tokensA.prerelease || tokensB.prerelease) return undefined
+  const segmentsA = tokensA.segments
+  const segmentsB = tokensB.segments
   const length = Math.max(segmentsA.length, segmentsB.length)
 
   for (let i = 0; i < length; i++) {
@@ -54,8 +72,14 @@ function compareVersions(a, b) {
 
     let result
     if (numericA) {
-      const diff = BigInt(segmentA ?? 0) - BigInt(segmentB ?? 0)
-      result = diff < 0n ? -1 : diff > 0n ? 1 : 0
+      const x = segmentA ?? '0'
+      const y = segmentB ?? '0'
+      // BigInt is only needed for numbers beyond the safe integer range
+      const diff =
+        x.length < 16 && y.length < 16
+          ? Number(x) - Number(y)
+          : BigInt(x) - BigInt(y)
+      result = diff < 0 ? -1 : diff > 0 ? 1 : 0
     } else {
       const lowerA = segmentA.toLowerCase()
       const lowerB = segmentB.toLowerCase()
@@ -156,13 +180,44 @@ function inRange(constraints, boundaries, position) {
 }
 
 /**
+ * Candidate versions for a gap between two sorted boundaries. `index` is the
+ * index of the boundary above the gap.
+ *
+ * @param {string[]} boundaries
+ * @param {number} index
+ * @returns {string[]}
+ */
+function versionsInGap(boundaries, index) {
+  if (index > 0) {
+    const lower = boundaries[index - 1]
+    const candidates = [`${lower}a`]
+    for (let zeros = 0; zeros <= 5; zeros++) {
+      candidates.push(`${lower}.${'0.'.repeat(zeros)}1`)
+    }
+    return candidates
+  }
+  // below the first boundary: lower one numeric segment and cut the rest off
+  const { segments } = tokenize(boundaries[0])
+  /** @type {string[]} */
+  const candidates = []
+  segments.forEach((segment, i) => {
+    if (/^\d+$/.test(segment) && BigInt(segment) > 0n) {
+      const lowered = String(BigInt(segment) - 1n)
+      candidates.push([...segments.slice(0, i), lowered].join('.'))
+    }
+  })
+  return candidates
+}
+
+/**
  * Determines whether two product version ranges in the legacy "vls" syntax
  * (e.g. `>2.1.0|<4.2.0`) overlap, i.e. whether at least one version exists
  * that is in both ranges.
  *
- * This is a best-effort implementation: the versions have no known scheme.
- * If a range is not valid vls or the versions cannot be compared with each
- * other, `false` is returned so that no false positives are reported.
+ * This is a best-effort implementation, as the versions have no known scheme.
+ * An overlap is only reported if a version exists that is in both ranges.
+ * If a range is not valid vls or the versions cannot be compared, `false` is
+ * returned, so no false positives are reported.
  *
  * @param {string} a
  * @param {string} b
@@ -176,17 +231,93 @@ export function vlsRangesOverlap(a, b) {
   const boundaries = sortVersions(
     [...constraintsA, ...constraintsB].map((c) => c.version)
   )
-  if (!boundaries) return false
+  const boundariesA = sortVersions(constraintsA.map((c) => c.version))
+  const boundariesB = sortVersions(constraintsB.map((c) => c.version))
+  if (!boundaries || !boundariesA || !boundariesB) return false
+  const rangeA = { constraints: constraintsA, boundaries: boundariesA }
+  const rangeB = { constraints: constraintsB, boundaries: boundariesB }
 
   for (let position = 0; position <= 2 * boundaries.length; position++) {
     if (
-      inRange(constraintsA, boundaries, position) &&
-      inRange(constraintsB, boundaries, position)
+      !inRange(constraintsA, boundaries, position) ||
+      !inRange(constraintsB, boundaries, position)
     ) {
+      continue
+    }
+    // odd positions are boundary versions, even positions are gaps
+    if (position % 2 === 1) return true
+    const versions = versionsInGap(boundaries, position / 2)
+    if (versions.some((v) => contains(rangeA, v) && contains(rangeB, v))) {
       return true
     }
   }
   return false
+}
+
+/**
+ * Creates a memoized check whether a single version lies within a vls range.
+ * Ranges are parsed once; each version is only compared against the boundaries
+ * of the range, without building a combined boundary list.
+ *
+ * Returns `false` if the range is not valid vls or the versions are not
+ * comparable, like {@link vlsRangesOverlap}.
+ *
+ * @returns {(range: string, version: string) => boolean}
+ */
+export function createVlsContainsChecker() {
+  /** @type {Map<string, { constraints: Constraint[], boundaries: string[] } | null>} */
+  const ranges = new Map()
+  /** @type {Map<string, Map<string, boolean>>} */
+  const results = new Map()
+
+  /** @param {string} range */
+  const prepare = (range) => {
+    let prepared = ranges.get(range)
+    if (prepared === undefined) {
+      const constraints = parseVls(range)
+      const boundaries =
+        constraints && sortVersions(constraints.map((c) => c.version))
+      prepared = constraints && boundaries ? { constraints, boundaries } : null
+      ranges.set(range, prepared)
+    }
+    return prepared
+  }
+
+  return (range, version) => {
+    let byVersion = results.get(range)
+    if (byVersion === undefined) {
+      byVersion = new Map()
+      results.set(range, byVersion)
+    }
+    let result = byVersion.get(version)
+    if (result === undefined) {
+      result = contains(prepare(range), version.trim())
+      byVersion.set(version, result)
+    }
+    return result
+  }
+}
+
+/**
+ * @param {{ constraints: Constraint[], boundaries: string[] } | null} prepared
+ * @param {string} version
+ * @returns {boolean}
+ */
+function contains(prepared, version) {
+  if (!prepared || !/^[^<>=!|*\s]+$/.test(version)) return false
+  if (!/[a-z0-9]/i.test(version)) return false
+  const { constraints, boundaries } = prepared
+
+  let below = 0
+  let equal = false
+  for (const boundary of boundaries) {
+    const comparison = compareVersions(boundary, version)
+    if (comparison === undefined) return false
+    if (comparison < 0) below++
+    else if (comparison === 0) equal = true
+  }
+  const position = equal ? 2 * below + 1 : 2 * below
+  return inRange(constraints, boundaries, position)
 }
 
 /**

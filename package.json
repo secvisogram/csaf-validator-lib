@@ -3,9 +3,10 @@
   "type": "module",
   "license": "Apache-2.0",
   "scripts": {
+    "lint": "oxlint .",
     "pretest": "tsc -b .",
     "prepublishOnly": "tsc -b . && peggy --format es lib/spdx/parser.peggy",
-    "test": "prettier --check . && vitest run",
+    "test": "prettier --check . && npm run lint && vitest run",
     "test:node": "vitest run --project node",
     "test:browser": "vitest run --project browser",
     "pretest-report": "tsc -b .",
@@ -143,25 +144,26 @@
     "openpgp": "^6.3.3",
     "packageurl-js": "^2.0.1",
     "semver": "^7.5.4",
-    "temporal-polyfill": "^0.3.0",
+    "temporal-polyfill": "^1.0.6",
     "undici": "^6.23.0"
   },
   "devDependencies": {
     "@types/json-pointer": "^1.0.31",
-    "@types/lodash": "^4.14.195",
+    "@types/lodash": "^4.17.28",
     "@types/node": "^24.1.0",
     "@types/prettier": "^2.7.3",
     "@types/semver": "^7.5.0",
     "@types/xml2js": "^0.4.11",
     "@vitest/browser-playwright": "^4.1.10",
     "@vitest/coverage-v8": "^4.1.10",
+    "oxlint": "^1.96.0",
     "peggy": "^5.1.0",
     "playwright": "^1.62.1",
     "prettier": "^2.8.1",
     "typescript": "^6.0.3",
     "vite-plugin-wasm": "^3.6.0",
     "vitest": "^4.1.10",
-    "xml2js": "^0.5.0"
+    "xml2js": "^0.6.2"
   },
-  "version": "3.0.4"
+  "version": "3.0.5"
 }

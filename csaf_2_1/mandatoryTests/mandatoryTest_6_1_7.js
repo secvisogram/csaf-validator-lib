@@ -1,4 +1,4 @@
-import { Ajv } from 'ajv/dist/jtd.js'
+import { jtdAjv } from '#lib/jtdAjv.js'
 
 /**
  * @typedef {string} Product
@@ -11,8 +11,6 @@ import { Ajv } from 'ajv/dist/jtd.js'
 /** @typedef {NonNullable<Vulnerability['metrics']>[number]} Metric */
 
 /** @typedef {NonNullable<Metric['content']>} MetricContent */
-
-const jtdAjv = new Ajv()
 
 const inputSchema = /** @type {const} */ ({
   additionalProperties: true,

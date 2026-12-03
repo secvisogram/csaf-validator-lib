@@ -1,10 +1,8 @@
-import { Ajv } from 'ajv/dist/jtd.js'
+import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 import { cvss30, cvss31 } from '../../lib/shared/first.js'
 import * as cvss2 from '../../lib/shared/cvss2.js'
 import * as cvss3 from '../../lib/shared/cvss3.js'
 import * as cvss4 from '../../lib/shared/cvss4.js'
-
-const ajv = new Ajv()
 
 const cvssSchema = /** @type {const} */ ({
   additionalProperties: true,

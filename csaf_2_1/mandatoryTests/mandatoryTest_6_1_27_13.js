@@ -1,7 +1,5 @@
-import { Ajv } from 'ajv/dist/jtd.js'
+import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 import { collectProductIdsFromFullProductPath } from './shared/docProductUtils.js'
-
-const ajv = new Ajv()
 
 /*
   Branch categories that denote "a version of the same product" as opposed to
