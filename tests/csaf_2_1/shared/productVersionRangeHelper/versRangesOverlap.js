@@ -2,9 +2,11 @@ import isBrowserRuntime from '../../../shared/isBrowserRuntime.js'
 import {
   createVersOverlapChecker,
   initVers,
+  isSupportedVersScheme,
   isValidVers,
   lowest,
   successor,
+  versRangeContainsVersion,
   versRangesOverlap,
 } from '../../../../csaf_2_1/shared/productVersionRangeHelper/versRangesOverlap.js'
 
@@ -289,6 +291,109 @@ describe.skipIf(isBrowserRuntime)('versRangesOverlap', function () {
       expect(indexed(a, b), `${a} ${b}`).to.equal(expected)
       expect(indexed(b, a), `${b} ${a}`).to.equal(expected)
       expect(versRangesOverlap(a, b), `${a} ${b}`).to.equal(expected)
+    }
+  })
+
+  it('reports supported schemes', function () {
+    expect(isSupportedVersScheme('semver')).to.equal(true)
+    expect(isSupportedVersScheme('deb')).to.equal(true)
+    expect(isSupportedVersScheme('golang')).to.equal(false)
+    expect(isSupportedVersScheme('')).to.equal(false)
+  })
+
+  it('versRangeContainsVersion trims the version', function () {
+    expect(versRangeContainsVersion('vers:semver/>1.0.0', ' 2.0.0 ')).to.equal(
+      true
+    )
+    expect(versRangeContainsVersion('vers:semver/>1.0.0', ' 0.5.0 ')).to.equal(
+      false
+    )
+  })
+
+  it('indexed ranges find tail-only, multi-interval and extreme overlaps', function () {
+    /** @type {[string, string, boolean][]} */
+    const pairs = [
+      ['vers:semver/!=1.0.0', 'vers:semver/>3.0.0', true],
+      ['vers:semver/<1.0.0|>3.0.0', 'vers:semver/>=1.0.0|<=3.0.0', false],
+      ['vers:semver/<1.0.0|>3.0.0', 'vers:semver/>2.0.0|<4.0.0', true],
+      ['vers:semver/1.0.0|3.0.0|5.0.0', 'vers:semver/2.0.0|5.0.0', true],
+      ['vers:semver/1.0.0|3.0.0|5.0.0', 'vers:semver/2.0.0|4.0.0', false],
+      [
+        'vers:intdot/>=18446744073709551615',
+        'vers:intdot/<18446744073709551615',
+        false,
+      ],
+      ['vers:intdot/>=0|<=1', 'vers:intdot/!=0', true],
+      ['vers:semver/>1.0.0-alpha', 'vers:semver/<1.0.0', true],
+    ]
+    const ranges = pairs.flatMap(([a, b]) => [a, b])
+    const indexed = createVersOverlapChecker(ranges)
+    for (const [a, b, expected] of pairs) {
+      expect(indexed(a, b), `${a} ${b}`).to.equal(expected)
+      expect(indexed(b, a), `${b} ${a}`).to.equal(expected)
+      expect(versRangesOverlap(a, b), `${a} ${b}`).to.equal(expected)
+    }
+  })
+
+  it('indexed ranges are sorted correctly for many unordered versions', function () {
+    const versions = Array.from({ length: 40 }, (_, i) => 40 - i)
+    const ranges = versions.flatMap((v) => [
+      `vers:intdot/${v}`,
+      `vers:intdot/>${v}|<${v + 2}`,
+    ])
+    const indexed = createVersOverlapChecker(ranges)
+    for (const v of versions) {
+      expect(
+        indexed(`vers:intdot/${v}`, `vers:intdot/>${v}|<${v + 2}`)
+      ).to.equal(false)
+      expect(
+        indexed(`vers:intdot/${v + 1}`, `vers:intdot/>${v}|<${v + 2}`)
+      ).to.equal(true)
+      expect(
+        indexed(`vers:intdot/${v + 2}`, `vers:intdot/>${v}|<${v + 2}`)
+      ).to.equal(false)
+    }
+  })
+
+  it('indexed ranges fall back to probing for build metadata, deep intdot and leading tildes', function () {
+    /** @type {[string, string][]} */
+    const pairs = [
+      ['vers:cargo/!=2.3.0', 'vers:cargo/2.3.0+b1'],
+      ['vers:npm/2.0.0+0', 'vers:npm/>2.0.0'],
+      ['vers:semver/1.0.0+0', 'vers:semver/!=1.0.0'],
+      ['vers:semver/<=1.0.1+a', 'vers:semver/>1.0.1+0.0'],
+      ['vers:intdot/<=0.0.0.0.1.2', 'vers:intdot/!=0'],
+      [
+        'vers:intdot/<=18446744073709551615',
+        'vers:intdot/>18446744073709551614|!=5',
+      ],
+      ['vers:deb/>=~', 'vers:deb/<~-0A~'],
+    ]
+    const indexed = createVersOverlapChecker(pairs.flat())
+    for (const [a, b] of pairs) {
+      expect(indexed(a, b), `${a} ${b}`).to.equal(versRangesOverlap(a, b))
+      expect(indexed(b, a), `${b} ${a}`).to.equal(versRangesOverlap(b, a))
+    }
+    expect(indexed(pairs[0][0], pairs[0][1])).to.equal(true)
+    expect(indexed(pairs[4][0], pairs[4][1])).to.equal(true)
+  })
+
+  it('detects overlaps below the lowest regular Debian version', function () {
+    /** @type {[string, string, boolean][]} */
+    const pairs = [
+      ['vers:deb/<0~', 'vers:deb/<0~', true],
+      ['vers:deb/<0~', 'vers:deb/*', true],
+      ['vers:deb/<~', 'vers:deb/<~', true],
+      ['vers:deb/<~-0A~', 'vers:deb/>=~', true],
+      ['vers:deb/<1:0~', 'vers:deb/<1:0~', true],
+      ['vers:deb/<0~', 'vers:deb/>=0~', false],
+      ['vers:deb/<=~', 'vers:deb/>~', false],
+    ]
+    const indexed = createVersOverlapChecker(pairs.flatMap(([a, b]) => [a, b]))
+    for (const [a, b, expected] of pairs) {
+      expect(versRangesOverlap(a, b), `${a} ${b}`).to.equal(expected)
+      expect(versRangesOverlap(b, a), `${b} ${a}`).to.equal(expected)
+      expect(indexed(a, b), `${a} ${b}`).to.equal(expected)
     }
   })
 

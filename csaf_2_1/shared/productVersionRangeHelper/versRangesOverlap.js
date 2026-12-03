@@ -362,6 +362,29 @@ export function createVersOverlapChecker(ranges = []) {
 }
 
 /**
+ * Whether the probe versions of `successor` and `lowest` are complete for all
+ * versions of the range. Ranges that are not safe are not indexed, so that
+ * they are always compared by probing.
+ *
+ * @param {ParsedVers} range
+ * @returns {boolean}
+ */
+function isSafeToIndex({ versioning_scheme: scheme, constraints }) {
+  return constraints.every(({ version }) => {
+    if (typeof version !== 'string') return true
+    if (SEMVER_LIKE_SCHEMES.has(scheme)) return !version.includes('+')
+    if (scheme === 'intdot') {
+      const components = version.split('.')
+      return (
+        components.length <= 4 && components.every((c) => /^\d{1,19}$/.test(c))
+      )
+    }
+    if (scheme === 'deb') return !/^(\d+:)?~/.test(version)
+    return true
+  })
+}
+
+/**
  * @typedef {{ scheme: string; intervals: Array<[number, number]> }} IndexedRange
  *   `intervals`: sorted `[start, end)` ranks in which the range matches
  */
@@ -385,6 +408,7 @@ function buildOverlapIndex(ranges, contains, candidatesOf) {
     const key = range.trim()
     const parsed = parseVers(key)
     if (!parsed || lowest(parsed.versioning_scheme) === undefined) continue
+    if (!isSafeToIndex(parsed)) continue
     let ofScheme = rangesByScheme.get(parsed.versioning_scheme)
     if (!ofScheme) {
       ofScheme = new Map()
@@ -496,6 +520,19 @@ function intervalsIntersect(a, b) {
 }
 
 /**
+ * Returns a Debian version below `version`. A leading "~" sorts before
+ * everything else, so there is no lowest Debian version and versions like "~"
+ * are smaller than `lowest('deb')`.
+ *
+ * @param {string} version
+ * @returns {string}
+ */
+function belowDeb(version) {
+  const epoch = /^\d+:/.exec(version)?.[0] ?? ''
+  return `${epoch}~${version.slice(epoch.length)}`
+}
+
+/**
  * The versions to probe for a range: the lowest version of its scheme, every
  * boundary and the gap behind every boundary.
  *
@@ -510,7 +547,11 @@ function candidateVersions(range) {
       ...(start === undefined ? [] : [start]),
       ...range.constraints.flatMap(({ version }) => {
         try {
-          return [version, ...successor(scheme, version)]
+          return [
+            version,
+            ...successor(scheme, version),
+            ...(scheme === 'deb' ? [belowDeb(version)] : []),
+          ]
         } catch {
           return [version]
         }
