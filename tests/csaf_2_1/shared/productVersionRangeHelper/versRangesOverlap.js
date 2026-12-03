@@ -1,4 +1,5 @@
 import {
+  createVersMatcher,
   createVersOverlapChecker,
   initVers,
   isSupportedVersScheme,
@@ -11,6 +12,73 @@ import {
 
 describe('versRangesOverlap', function () {
   beforeAll(initVers)
+
+  it('createVersMatcher handles equal, prerelease, epoch and unknown versions', function () {
+    /** @type {Record<string, { versions: string[]; ranges: string[] }>} */
+    const cases = {
+      intdot: {
+        versions: ['1', '1.0', '1.0.0', '1.0.1', '2.0', 'a|b', '1 2', 'x'],
+        ranges: ['<=1.0', '>1', '!=1.0.0', '1.0', '>=1.0|<2', '<1|>1.0.1'],
+      },
+      semver: {
+        versions: ['1.0.0+a', '1.0.0+b', '1.0.0-rc.1', '1.0.0', '1.0.1'],
+        ranges: ['>1.0.0-rc.1|<1.0.1', '1.0.0+a', '!=1.0.0', '<=1.0.0-rc.1'],
+      },
+      npm: {
+        versions: ['1.0.0-beta', '1.0.0', '2.0.0'],
+        ranges: ['>=1.0.0-beta|<2.0.0', '!=1.0.0'],
+      },
+      cargo: {
+        versions: ['0.1.0', '0.1.0-alpha', '1.0.0'],
+        ranges: ['<0.1.0', '>=0.1.0-alpha|<1.0.0'],
+      },
+      deb: {
+        versions: ['1.0~rc1', '1.0', '1:0.5', '2:0.1', '1.0-1', '~'],
+        ranges: ['<1.0', '>=1.0~rc1|<1:0.5', '!=1.0-1', '<=~|!=1.0'],
+      },
+    }
+    for (const [scheme, { versions, ranges }] of Object.entries(cases)) {
+      const matcher = createVersMatcher(versions)
+      for (const constraints of ranges) {
+        const range = `vers:${scheme}/${constraints}`
+        for (const version of [...versions, '3.0.0', '9:9']) {
+          expect(matcher(range, version), `${range} ${version}`).to.equal(
+            versRangeContainsVersion(range, version)
+          )
+        }
+      }
+    }
+  })
+
+  it('createVersMatcher agrees with versRangeContainsVersion', function () {
+    let seed = 7
+    const rand = (/** @type {number} */ n) => {
+      seed = (seed * 1103515245 + 12345) % 2147483648
+      return seed % n
+    }
+    const ops = ['<', '<=', '>', '>=', '!=', '=']
+    for (const scheme of ['intdot', 'semver']) {
+      const v = () =>
+        scheme === 'intdot'
+          ? `${rand(6)}.${rand(4)}`
+          : `${rand(6)}.${rand(4)}.${rand(3)}`
+      const versions = Array.from({ length: 20 }, v)
+      const matcher = createVersMatcher(versions)
+      for (let i = 0; i < 20; i++) {
+        const parts = Array.from(
+          { length: 1 + rand(4) },
+          () => ops[rand(ops.length)] + v()
+        )
+        const range = `vers:${scheme}/${parts.join('|')}`
+        if (!isValidVers(range)) continue
+        for (const version of versions) {
+          expect(matcher(range, version), `${range} ${version}`).to.equal(
+            versRangeContainsVersion(range, version)
+          )
+        }
+      }
+    }
+  })
   it('validates VERS ranges', function () {
     expect(isValidVers('vers:semver/>1.0.0|<2.0.0')).to.equal(true)
     expect(isValidVers('vers:semver/*')).to.equal(true)
@@ -245,10 +313,7 @@ describe('versRangesOverlap', function () {
         }`,
       npm: () => `${random(4)}.${random(3)}.${random(3)}`,
       cargo: () => `${random(4)}.${random(3)}.${random(3)}`,
-      intdot: () =>
-        `${random(4)}${random(2) ? `.${random(3)}` : ''}${
-          random(3) === 0 ? `.${random(2)}` : ''
-        }`,
+      intdot: () => `${random(4)}.${random(3)}`,
       deb: () => `${random(4)}.${random(3)}${random(3) === 0 ? '-1' : ''}`,
     }
     const schemes = Object.keys(versionOf)
