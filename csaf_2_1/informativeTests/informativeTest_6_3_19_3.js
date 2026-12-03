@@ -12,7 +12,7 @@ import {
   isValidVers,
 } from '../shared/productVersionRangeHelper/versRangesOverlap.js'
 import { initVls, isValidVls } from '../shared/productVersionRangeHelper/vls.js'
-import { vlsRangesOverlap } from '../shared/productVersionRangeHelper/vlsRangesOverlap.js'
+import { createVlsContainsChecker } from '../shared/productVersionRangeHelper/vlsRangesOverlap.js'
 
 const inputSchema = /** @type {const} */ ({
   additionalProperties: true,
@@ -91,27 +91,15 @@ export async function informativeTest_6_3_19_3(doc) {
     )
   )
 
-  /** @type {Map<string, Map<string, boolean>>} */
-  const containsCache = new Map()
+  const vlsContains = createVlsContainsChecker()
   /**
    * @param {string} range vers or vls
    * @param {string} version
    */
-  const contains = (range, version) => {
-    let byVersion = containsCache.get(range)
-    if (!byVersion) {
-      byVersion = new Map()
-      containsCache.set(range, byVersion)
-    }
-    let result = byVersion.get(version)
-    if (result === undefined) {
-      result = isValidVers(range)
-        ? versMatcher(range, version)
-        : vlsRangesOverlap(range, `=${version}`)
-      byVersion.set(version, result)
-    }
-    return result
-  }
+  const contains = (range, version) =>
+    isValidVers(range)
+      ? versMatcher(range, version)
+      : vlsContains(range, version)
 
   doc.vulnerabilities.forEach((vulnerability, vulnerabilityIndex) => {
     const productStatus = vulnerability.product_status

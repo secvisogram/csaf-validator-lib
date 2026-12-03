@@ -1,4 +1,3 @@
-import isBrowserRuntime from '../shared/isBrowserRuntime.js'
 import { informativeTest_6_3_19_3 } from '../../csaf_2_1/informativeTests.js'
 
 const range = (/** @type {string} */ name, /** @type {unknown} */ content) => ({
@@ -32,12 +31,31 @@ const vendor = (/** @type {unknown[]} */ branches) => ({
   },
 })
 
-describe.skipIf(isBrowserRuntime)('informativeTest_6_3_19_3', function () {
+describe('informativeTest_6_3_19_3', function () {
   it('skips documents not matching the input schema', async function () {
     const result = await informativeTest_6_3_19_3({
       product_tree: { branches: 'invalid' },
     })
     expect(result.infos).to.have.length(0)
+  })
+
+  it('skips documents with malformed vulnerabilities or product status', async function () {
+    const tree = vendor([
+      range('vers:intdot/>2.1.0|<4.2.0', 'A'),
+      version('2.4.0', 'B'),
+    ])
+    for (const vulnerabilities of [
+      'AB',
+      [{ product_status: 'AB' }],
+      [{ product_status: { fixed: 'AB' } }],
+      [{ product_status: { fixed: [1, 2] } }],
+    ]) {
+      const result = await informativeTest_6_3_19_3({
+        ...tree,
+        vulnerabilities,
+      })
+      expect(result.infos).to.have.length(0)
+    }
   })
 
   it('skips documents without ranges, vulnerabilities or product status', async function () {
@@ -105,14 +123,72 @@ describe.skipIf(isBrowserRuntime)('informativeTest_6_3_19_3', function () {
     const result = await informativeTest_6_3_19_3({
       ...vendor([
         range('>=1|<3', 'A'),
+        range('2', 'E'),
         version('2', [language('B')]),
         { category: 'product_name', name: 'x', branches: [version('2', 'C')] },
       ]),
       vulnerabilities: [
-        { product_status: { known_affected: ['A', 'B', 'C'] } },
+        { product_status: { known_affected: ['A', 'B', 'C', 'E'] } },
       ],
     })
     expect(result.infos).to.have.length(0)
+  })
+
+  it('reports every matching version despite irrelevant siblings and repeated pairs', async function () {
+    const result = await informativeTest_6_3_19_3({
+      ...vendor([
+        range('>=1|<5', 'A'),
+        version('2', 'X'),
+        version('9', 'Y'),
+        version('2', 'B'),
+        version('2', 'B'),
+        version('3', 'C'),
+      ]),
+      vulnerabilities: [
+        { product_status: { known_affected: ['A', 'B', 'C', 'Y'] } },
+      ],
+    })
+    expect(
+      result.infos.map(
+        (info) => /Product version "(.*?)" of (\S+)/.exec(info.message)?.[2]
+      )
+    ).to.deep.equal(['B', 'C'])
+  })
+
+  it('continues with the next range after an invalid one', async function () {
+    const result = await informativeTest_6_3_19_3({
+      ...vendor([
+        range('>1||', [
+          range('>=1|<5', [version('3', 'A')]),
+          version('2', 'B'),
+        ]),
+      ]),
+      vulnerabilities: [{ product_status: { known_affected: ['A', 'B'] } }],
+    })
+    expect(result.infos).to.have.length(1)
+  })
+
+  it('requires a shared group, not all groups', async function () {
+    const result = await informativeTest_6_3_19_3({
+      ...vendor([range('>=1|<5', 'A'), version('2', 'B')]),
+      vulnerabilities: [
+        { product_status: { known_affected: ['A', 'B'], fixed: ['A'] } },
+      ],
+    })
+    expect(result.infos).to.have.length(1)
+  })
+
+  it('reports a pair only once when it is found from both products', async function () {
+    const result = await informativeTest_6_3_19_3({
+      ...vendor([
+        range('>=1|<5', [version('3', 'A')]),
+        version('2', 'B'),
+        range('>=1|<5', [version('3', 'B')]),
+        version('3', 'A'),
+      ]),
+      vulnerabilities: [{ product_status: { known_affected: ['A', 'B'] } }],
+    })
+    expect(result.infos).to.have.length(1)
   })
 
   it('does not report other groups, versions outside the range, self or unlisted products', async function () {
@@ -141,6 +217,21 @@ describe.skipIf(isBrowserRuntime)('informativeTest_6_3_19_3', function () {
     const result = await informativeTest_6_3_19_3({
       ...vendor([range('>1||', 'A'), version('2', 'B')]),
       vulnerabilities: [{ product_status: { known_affected: ['A', 'B'] } }],
+    })
+    expect(result.infos).to.have.length(0)
+  })
+
+  it('does not treat product version names with range syntax as versions', async function () {
+    const result = await informativeTest_6_3_19_3({
+      ...vendor([
+        range('>1|<5', 'A'),
+        version('2|3', 'B'),
+        version('>2', 'C'),
+        version('2 3', 'D'),
+      ]),
+      vulnerabilities: [
+        { product_status: { known_affected: ['A', 'B', 'C', 'D'] } },
+      ],
     })
     expect(result.infos).to.have.length(0)
   })
