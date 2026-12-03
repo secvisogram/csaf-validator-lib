@@ -1,4 +1,3 @@
-import isBrowserRuntime from '../../../shared/isBrowserRuntime.js'
 import {
   createVersOverlapChecker,
   initVers,
@@ -10,7 +9,7 @@ import {
   versRangesOverlap,
 } from '../../../../csaf_2_1/shared/productVersionRangeHelper/versRangesOverlap.js'
 
-describe.skipIf(isBrowserRuntime)('versRangesOverlap', function () {
+describe('versRangesOverlap', function () {
   beforeAll(initVers)
   it('validates VERS ranges', function () {
     expect(isValidVers('vers:semver/>1.0.0|<2.0.0')).to.equal(true)

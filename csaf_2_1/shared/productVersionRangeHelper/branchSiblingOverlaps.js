@@ -1,10 +1,9 @@
-import { Ajv } from 'ajv/dist/jtd.js'
+import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 import { branchSchema } from './productVersionRange.js'
 import { createVersOverlapChecker, isValidVers } from './versRangesOverlap.js'
 import { isValidVls } from './vls.js'
 import { createVlsOverlapChecker } from './vlsRangesOverlap.js'
 
-const ajv = new Ajv()
 const validateBranch = ajv.compile(branchSchema)
 
 /**

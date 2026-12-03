@@ -1,4 +1,3 @@
-import isBrowserRuntime from '../shared/isBrowserRuntime.js'
 import { informativeTest_6_3_19_4 } from '../../csaf_2_1/informativeTests.js'
 
 const range = (/** @type {string} */ name, /** @type {unknown} */ content) => ({
@@ -32,7 +31,7 @@ const vendor = (/** @type {unknown[]} */ branches) => ({
   },
 })
 
-describe.skipIf(isBrowserRuntime)('informativeTest_6_3_19_4', function () {
+describe('informativeTest_6_3_19_4', function () {
   it('skips documents not matching the input schema or without branches', async function () {
     expect(
       (await informativeTest_6_3_19_4({ product_tree: { branches: 'x' } }))
@@ -93,5 +92,33 @@ describe.skipIf(isBrowserRuntime)('informativeTest_6_3_19_4', function () {
     expect(result.infos.map((i) => i.instancePath)).to.deep.equal([
       '/product_tree/branches/0/branches/0/branches/1/name',
     ])
+  })
+
+  it('reports overlapping vls ranges with the earlier range as sibling', async function () {
+    const result = await informativeTest_6_3_19_4(
+      vendor([
+        range('>1|<3', [language('A')]),
+        range('>5|<7', [language('B')]),
+        range('>=2|<4', [language('C')]),
+      ])
+    )
+    expect(result.infos).to.deep.equal([
+      {
+        instancePath: '/product_tree/branches/0/branches/2/name',
+        message:
+          'Product version range ">=2|<4" overlaps with the sibling product version range ">1|<3".',
+      },
+    ])
+  })
+
+  it('does not compare ranges of different syntaxes or vers schemes', async function () {
+    const result = await informativeTest_6_3_19_4(
+      vendor([
+        range('vers:intdot/>1|<3', [language('A')]),
+        range('>1|<3', [language('B')]),
+        range('vers:semver/>1.0.0|<3.0.0', [language('C')]),
+      ])
+    )
+    expect(result.infos).to.have.length(0)
   })
 })
