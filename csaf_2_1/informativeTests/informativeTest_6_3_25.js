@@ -1,9 +1,7 @@
-import { Ajv } from 'ajv/dist/jtd.js'
+import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 import semver from 'semver'
 import ssvcDecisionPoints from '../../lib/ssvc/ssvc_decision_points.js'
 import { isRegisteredSsvcNamespace } from '../shared/ssvcNamespaces.js'
-
-const ajv = new Ajv()
 
 /*
   This is the jtd schema that needs to match the input document so that the
