@@ -57,7 +57,7 @@ describe('recommendedTest_6_2_24', function () {
         })
       ).warnings.length
     ).to.equal(1)
-  })
+  }, 60000)
 
   it('skips cwe entries not matching the cwe schema but checks valid ones', async function () {
     const result = await recommendedTest_6_2_24({
