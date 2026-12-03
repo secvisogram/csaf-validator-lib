@@ -108,6 +108,7 @@ export default defineConfig({
         'schemas/**',
         'lib/cwec/**',
         'lib/cwec.js',
+        'lib/cwecIndex.js',
         'lib/shared/cwec.js',
         'lib/shared/bcpLanguageTagChecker/**',
         'lib/language_specific_translation/**',
