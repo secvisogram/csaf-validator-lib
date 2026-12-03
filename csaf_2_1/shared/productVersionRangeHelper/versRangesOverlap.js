@@ -273,18 +273,135 @@ export function versRangeContainsVersion(range, version) {
   }
 }
 
+const ORDERED_SCHEMES = new Set(['semver', 'intdot', 'deb', 'npm', 'cargo'])
+
 /**
- * Checks whether `version` is within the VERS `range`.
- *
  * @param {string} range
  * @param {string} version
  */
-export function versContains(range, version) {
-  try {
-    return inRange(range, version)
-  } catch {
-    // versions that are invalid for the scheme of the range are not contained
-    return false
+function inRange(range, version) {
+  return /** @type {typeof import('@csaf-rs/vers-rs')} */ (versRs).contains(
+    /** @type {any} */ (parseVers(range)),
+    version.trim()
+  )
+}
+
+/**
+ * First index of `sorted` for which `pred` is false (`pred` is monotone).
+ *
+ * @param {string[]} sorted
+ * @param {(version: string) => boolean} pred
+ */
+function partition(sorted, pred) {
+  let lo = 0
+  let hi = sorted.length
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1
+    if (pred(sorted[mid])) lo = mid + 1
+    else hi = mid
+  }
+  return lo
+}
+
+/**
+ * Creates a replacement for `versRangeContainsVersion` for many ranges against
+ * the same versions. The versions are sorted once per scheme, so a range needs
+ * one probe per region between its boundaries instead of one per version.
+ *
+ * @param {string[]} versions
+ * @returns {(range: string, version: string) => boolean}
+ */
+export function createVersMatcher(versions) {
+  /** @type {Map<string, string[]>} */
+  const sortedByScheme = new Map()
+  /** @type {Map<string, Set<string>>} */
+  const knownByScheme = new Map()
+  /** @type {Map<string, Set<string> | null>} */
+  const matchesByRange = new Map()
+
+  /** @type {(scheme: string, a: string, b: string) => boolean} */
+  const less = (scheme, a, b) => inRange(`vers:${scheme}/<${b}`, a)
+
+  /** @param {string} scheme */
+  const sortedFor = (scheme) => {
+    let sorted = sortedByScheme.get(scheme)
+    if (!sorted) {
+      sorted = [...new Set(versions)].filter((version) => {
+        if (/[|<>=!/*]/.test(version)) return false
+        try {
+          less(scheme, version, version)
+          return true
+        } catch {
+          return false
+        }
+      })
+      sorted.sort((a, b) =>
+        less(scheme, a, b) ? -1 : less(scheme, b, a) ? 1 : 0
+      )
+      sortedByScheme.set(scheme, sorted)
+      knownByScheme.set(scheme, new Set(sorted))
+    }
+    return sorted
+  }
+
+  /**
+   * @param {string} range
+   * @param {ParsedVers} parsed
+   * @returns {Set<string> | null}
+   */
+  const compute = (range, parsed) => {
+    const scheme = parsed.versioning_scheme
+    const sorted = sortedFor(scheme)
+    try {
+      /** @type {Map<string, [number, number]>} */
+      const bounds = new Map()
+      for (const { version } of parsed.constraints) {
+        if (bounds.has(version)) continue
+        const lo = partition(sorted, (v) => less(scheme, v, version))
+        const hi = partition(sorted, (v) => !less(scheme, version, v))
+        bounds.set(version, [lo, hi])
+      }
+      const cuts = [...bounds.values()].sort(
+        (a, b) => a[0] - b[0] || a[1] - b[1]
+      )
+      /** @type {Array<[number, number]>} */
+      const regions = []
+      let prev = 0
+      for (const [lo, hi] of cuts) {
+        regions.push([prev, lo], [lo, hi])
+        prev = Math.max(prev, hi)
+      }
+      regions.push([prev, sorted.length])
+
+      const matches = new Set()
+      for (const [start, end] of regions) {
+        if (start < end && inRange(range, sorted[start])) {
+          for (let i = start; i < end; i++) matches.add(sorted[i])
+        }
+      }
+      return matches
+    } catch {
+      return null
+    }
+  }
+
+  return (range, version) => {
+    const parsed = parseVers(range)
+    if (!parsed || !ORDERED_SCHEMES.has(parsed.versioning_scheme)) {
+      return versRangeContainsVersion(range, version)
+    }
+    sortedFor(parsed.versioning_scheme)
+    if (!knownByScheme.get(parsed.versioning_scheme)?.has(version)) {
+      return versRangeContainsVersion(range, version)
+    }
+    let matches = matchesByRange.get(range)
+    if (matches === undefined) {
+      matches = compute(range, parsed)
+      matchesByRange.set(range, matches)
+    }
+    return matches
+      ? matches.has(version)
+      : versRangeContainsVersion(range, version)
   }
 }
 

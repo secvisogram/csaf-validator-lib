@@ -68,6 +68,51 @@ describe.skipIf(isBrowserRuntime)('informativeTest_6_3_19_3', function () {
     expect(result.infos[0].instancePath).to.equal(
       '/vulnerabilities/0/product_status'
     )
+    expect(result.infos[0].message).to.equal(
+      'Product version "2.4.0" of B is part of the product version range "vers:intdot/>2.1.0|<4.2.0" of A and both belong to the same product status group.'
+    )
+
+    const split = await informativeTest_6_3_19_3({
+      ...vendor([
+        range('vers:intdot/>2.1.0|<4.2.0', 'A'),
+        version('2.4.0', 'B'),
+      ]),
+      vulnerabilities: [
+        { product_status: { first_affected: ['A'], last_affected: ['B'] } },
+      ],
+    })
+    expect(split.infos).to.have.length(1)
+  })
+
+  it('respects range boundaries and exclusions', async function () {
+    const versions = ['1.0', '1.0.0', '2.0', '2.5', '3.0', '4.0', '5.0']
+    const ids = versions.map((_, i) => `V${i}`)
+    const result = await informativeTest_6_3_19_3({
+      ...vendor([
+        range('vers:intdot/>=1.0|!=2.5|<4.0', 'A'),
+        ...versions.map((v, i) => version(v, ids[i])),
+      ]),
+      vulnerabilities: [{ product_status: { known_affected: ['A', ...ids] } }],
+    })
+    expect(
+      result.infos.map(
+        (info) => /Product version "(.*?)"/.exec(info.message)?.[1]
+      )
+    ).to.deep.equal(['1.0', '1.0.0', '2.0', '3.0'])
+  })
+
+  it('ignores siblings that are no leaves or in other parents', async function () {
+    const result = await informativeTest_6_3_19_3({
+      ...vendor([
+        range('>=1|<3', 'A'),
+        version('2', [language('B')]),
+        { category: 'product_name', name: 'x', branches: [version('2', 'C')] },
+      ]),
+      vulnerabilities: [
+        { product_status: { known_affected: ['A', 'B', 'C'] } },
+      ],
+    })
+    expect(result.infos).to.have.length(0)
   })
 
   it('does not report other groups, versions outside the range, self or unlisted products', async function () {

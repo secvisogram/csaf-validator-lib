@@ -1,4 +1,4 @@
-import { Ajv } from 'ajv/dist/jtd.js'
+import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 import {
   branchSchema,
   collectCtpvrsByProductId,
@@ -7,14 +7,12 @@ import {
   isPvss,
 } from '../shared/productVersionRangeHelper/productVersionRange.js'
 import {
+  createVersMatcher,
   initVers,
   isValidVers,
-  versContains,
 } from '../shared/productVersionRangeHelper/versRangesOverlap.js'
 import { initVls, isValidVls } from '../shared/productVersionRangeHelper/vls.js'
 import { vlsRangesOverlap } from '../shared/productVersionRangeHelper/vlsRangesOverlap.js'
-
-const ajv = new Ajv()
 
 const inputSchema = /** @type {const} */ ({
   additionalProperties: true,
@@ -81,6 +79,18 @@ export async function informativeTest_6_3_19_3(doc) {
 
   await Promise.all([initVers(), initVls()])
 
+  const versMatcher = createVersMatcher(
+    [...ctpvrsByProductId.values()].flatMap((entries) =>
+      entries.flatMap(({ siblings }) =>
+        siblings.flatMap((sibling) =>
+          isPvss(sibling) && isLeaf(sibling) && sibling.name !== undefined
+            ? [sibling.name]
+            : []
+        )
+      )
+    )
+  )
+
   /** @type {Map<string, Map<string, boolean>>} */
   const containsCache = new Map()
   /**
@@ -96,7 +106,7 @@ export async function informativeTest_6_3_19_3(doc) {
     let result = byVersion.get(version)
     if (result === undefined) {
       result = isValidVers(range)
-        ? versContains(range, version)
+        ? versMatcher(range, version)
         : vlsRangesOverlap(range, `=${version}`)
       byVersion.set(version, result)
     }
