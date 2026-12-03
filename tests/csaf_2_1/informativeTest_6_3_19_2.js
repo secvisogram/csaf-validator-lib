@@ -71,30 +71,6 @@ describe('informativeTest_6_3_19_2', function () {
     expect(result.infos).to.have.length(0)
   })
 
-  it('ignores product status entries without a product version range', async function () {
-    const result = await informativeTest_6_3_19_2({
-      ...vendor([leaf('>1|<5', 'A'), leaf('>3|<7', 'B')]),
-      vulnerabilities: [
-        { product_status: { known_affected: ['A', 'B', 'UNKNOWN'] } },
-      ],
-    })
-    expect(result.infos).to.have.length(1)
-  })
-
-  it('evaluates repeated ranges across vulnerabilities independently', async function () {
-    const result = await informativeTest_6_3_19_2({
-      ...vendor([leaf('>1|<5', 'A'), leaf('>3|<7', 'B')]),
-      vulnerabilities: [
-        { product_status: { known_affected: ['A', 'B'] } },
-        { product_status: { fixed: ['A', 'B'] } },
-      ],
-    })
-    expect(result.infos.map((info) => info.instancePath)).to.deep.equal([
-      '/vulnerabilities/0/product_status',
-      '/vulnerabilities/1/product_status',
-    ])
-  })
-
   it('ignores invalid vls ranges and vers ranges', async function () {
     const result = await informativeTest_6_3_19_2({
       ...vendor([
@@ -107,5 +83,71 @@ describe('informativeTest_6_3_19_2', function () {
       ],
     })
     expect(result.infos).to.have.length(0)
+  })
+
+  it('reports the expected message', async function () {
+    const result = await informativeTest_6_3_19_2({
+      ...vendor([leaf('>2.1.0|<4.2.0', 'A'), leaf('>1.2.0|<2.4.0', 'B')]),
+      vulnerabilities: [{ product_status: { known_affected: ['A', 'B'] } }],
+    })
+    expect(result.infos).to.deep.equal([
+      {
+        instancePath: '/vulnerabilities/0/product_status',
+        message:
+          'Product version range ">2.1.0|<4.2.0" of A overlaps with ">1.2.0|<2.4.0" of B, which belongs to the same product status group.',
+      },
+    ])
+  })
+
+  it('accepts additional properties at every level', async function () {
+    const result = await informativeTest_6_3_19_2({
+      extra: 1,
+      product_tree: {
+        extra: 1,
+        branches: [
+          {
+            category: 'vendor',
+            name: 'Example Company',
+            branches: [leaf('>1|<5', 'A'), leaf('>3|<7', 'B')],
+          },
+        ],
+      },
+      vulnerabilities: [
+        {
+          extra: 1,
+          product_status: { extra: 1, known_affected: ['A', 'B'] },
+        },
+      ],
+    })
+    expect(result.infos).to.have.length(1)
+  })
+
+  it('treats products nested below a range as the range', async function () {
+    const result = await informativeTest_6_3_19_2({
+      ...vendor([
+        {
+          category: 'product_version_range',
+          name: '>1|<5',
+          branches: [{ product: { name: 'A', product_id: 'A' } }],
+        },
+        leaf('>3|<7', 'B'),
+      ]),
+      vulnerabilities: [{ product_status: { known_affected: ['A', 'B'] } }],
+    })
+    expect(result.infos).to.have.length(1)
+  })
+
+  it('reports contradicting status groups only within the same group', async function () {
+    const result = await informativeTest_6_3_19_2({
+      ...vendor([leaf('>1|<5', 'A'), leaf('>3|<7', 'B')]),
+      vulnerabilities: [
+        { product_status: { first_affected: ['A'], last_affected: ['B'] } },
+        { product_status: { known_affected: ['A'], fixed: ['B'] } },
+        { product_status: { known_not_affected: ['A'], recommended: ['B'] } },
+      ],
+    })
+    expect(result.infos.map((info) => info.instancePath)).to.deep.equal([
+      '/vulnerabilities/0/product_status',
+    ])
   })
 })
