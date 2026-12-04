@@ -126,12 +126,11 @@ function semverSuccessor(version) {
 /**
  * Returns versions that are greater than `version` but smaller than any other
  * version that is greater than `version` and appears as a boundary in a range,
- * so that they represent the gap behind `version`. Returns an empty array for
- * schemes without such a version.
+ * so that they represent the gap behind `version`.
  *
  * @param {string} scheme
  * @param {string} version
- * @returns {string[]}
+ * @returns {string[]} an empty array for schemes without such a version.
  */
 export function successor(scheme, version) {
   switch (scheme) {
@@ -253,14 +252,13 @@ export function lowest(scheme) {
 
 /**
  * Determines whether a single version lies within a range in the VERS syntax.
- * The version is passed as is (no VERS escaping needed). Returns `false` if the
- * range is not valid VERS or the version cannot be evaluated.
+ * The version is passed as is (no VERS escaping needed).
  *
  * The parsed range is cached and reused, as it is plain data.
  *
  * @param {string} range
  * @param {string} version
- * @returns {boolean}
+ * @returns {boolean} `false` if the range is not valid VERS or the version cannot be evaluated.
  */
 export function versRangeContainsVersion(range, version) {
   try {
@@ -410,21 +408,25 @@ export function createVersMatcher(versions) {
  * the VERS syntax (e.g. vers:semver/>2.1.0|<4.2.0) overlap, i.e. whether at
  * least one version exists that is in both ranges.
  *
- * The check is based on vers-rs: every boundary version of both ranges, the
- * gap behind it and the gap before the first boundary is probed.
+ * The check is based on vers-rs: every boundary version of both ranges,
+ * the gap behind it and the gap before the first boundary is probed.
  *
- * Ranges of different versioning schemes never overlap. If a range is not
- * valid VERS, `false` is returned so that no false positives are reported.
+ * Ranges of different versioning schemes never overlap.
+ * If a range is not valid VERS, `false` is returned so that no false positives are reported.
  *
  * The returned function caches results (the overlap is commutative) and the
- * membership checks of single versions, so it should be reused for many
- * comparisons.
+ * membership checks of single versions, so it should be reused for many comparisons.
  *
  * If `ranges` are passed, they are indexed up front, which makes comparing
  * two of them cheap (see `buildOverlapIndex`).
  *
+ * `bounds(range)` returns the hull `[start, end)` of a range as ranks of its scheme,
+ * `null` if it matches nothing and `undefined` if it is not indexed.
+ *
  * @param {Iterable<string>} [ranges] ranges to index
- * @returns {(a: string, b: string) => boolean}
+ * @returns {((a: string, b: string) => boolean) & {
+ *   bounds: (range: string) => { scheme: string; start: number; end: number } | null | undefined
+ * }}
  */
 export function createVersOverlapChecker(ranges = []) {
   /** @type {Map<string, Map<string, boolean>>} */
@@ -465,7 +467,20 @@ export function createVersOverlapChecker(ranges = []) {
 
   const index = buildOverlapIndex(ranges, cachedInRange, cachedCandidates)
 
-  return (a, b) => {
+  /** @param {string} range */
+  const bounds = (range) => {
+    const indexed = index.get(range.trim())
+    if (!indexed) return undefined
+    const { scheme, intervals } = indexed
+    if (intervals.length === 0) return null
+    return {
+      scheme,
+      start: intervals[0][0],
+      end: intervals[intervals.length - 1][1],
+    }
+  }
+
+  const check = (/** @type {string} */ a, /** @type {string} */ b) => {
     const indexedA = index.get(a.trim())
     const indexedB = index.get(b.trim())
     if (indexedA && indexedB) {
@@ -491,6 +506,7 @@ export function createVersOverlapChecker(ranges = []) {
     }
     return result
   }
+  return Object.assign(check, { bounds })
 }
 
 /**
