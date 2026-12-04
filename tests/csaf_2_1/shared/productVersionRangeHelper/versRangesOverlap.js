@@ -1,4 +1,3 @@
-import isBrowserRuntime from '../../../shared/isBrowserRuntime.js'
 import {
   createVersMatcher,
   createVersOverlapChecker,
@@ -11,7 +10,7 @@ import {
   versRangesOverlap,
 } from '../../../../csaf_2_1/shared/productVersionRangeHelper/versRangesOverlap.js'
 
-describe.skipIf(isBrowserRuntime)('versRangesOverlap', function () {
+describe('versRangesOverlap', function () {
   beforeAll(initVers)
 
   it('createVersMatcher handles equal, prerelease, epoch and unknown versions', function () {

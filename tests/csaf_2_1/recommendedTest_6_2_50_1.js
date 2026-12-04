@@ -1,7 +1,6 @@
-import isBrowserRuntime from '../shared/isBrowserRuntime.js'
 import { recommendedTest_6_2_50_1 } from '../../csaf_2_1/recommendedTests.js'
 
-describe.skipIf(isBrowserRuntime)('recommendedTest_6_2_50_1', function () {
+describe('recommendedTest_6_2_50_1', function () {
   it('skips documents not matching the input schema', async function () {
     const result = await recommendedTest_6_2_50_1({
       product_tree: { branches: 'invalid' },
