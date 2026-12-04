@@ -8,7 +8,7 @@ const cwecIndexSource = /** @type {string} */ (
       import: 'default',
       eager: true,
     })
-  )[0]
+  )[0].replaceAll('\r\n', '\n')
 )
 
 /**
