@@ -58,7 +58,7 @@ describe('informativeTest_6_3_19_4', function () {
       vendor([
         range('vers:intdot/>2.1.0|<4.2.0', [language('A')]),
         range('vers:intdot/>1.2.0|<=2.1.0', [language('B')]),
-        range('vers:intdot/>3.0.0|<5.0.0', 'C'),
+        range('vers:intdot/>5.0.0|<6.0.0', 'C'),
         range('>1||', [language('D')]),
         range('>3|<5', [language('F')]),
         version('3.0.0', [language('E')]),
@@ -66,6 +66,30 @@ describe('informativeTest_6_3_19_4', function () {
       ])
     )
     expect(result.infos).to.have.length(0)
+  })
+
+  it('compares ranges with branches against leaf ranges but not leaves with each other', async function () {
+    const withLeaf = await informativeTest_6_3_19_4(
+      vendor([
+        range('vers:intdot/>2.1.0|<4.2.0', [language('A')]),
+        range('vers:intdot/>1.2.0|<2.4.0', 'B'),
+      ])
+    )
+    expect(withLeaf.infos).to.have.length(1)
+    const leafFirst = await informativeTest_6_3_19_4(
+      vendor([
+        range('vers:intdot/>2.1.0|<4.2.0', 'A'),
+        range('vers:intdot/>1.2.0|<2.4.0', [language('B')]),
+      ])
+    )
+    expect(leafFirst.infos).to.have.length(1)
+    const leaves = await informativeTest_6_3_19_4(
+      vendor([
+        range('vers:intdot/>2.1.0|<4.2.0', 'A'),
+        range('vers:intdot/>1.2.0|<2.4.0', 'B'),
+      ])
+    )
+    expect(leaves.infos).to.have.length(0)
   })
 
   it('reports nested levels', async function () {
@@ -109,6 +133,18 @@ describe('informativeTest_6_3_19_4', function () {
           'Product version range ">=2|<4" overlaps with the sibling product version range ">1|<3".',
       },
     ])
+  })
+
+  it('ignores product versions even if their name looks like a range', async function () {
+    const result = await informativeTest_6_3_19_4(
+      vendor([
+        range('vers:intdot/>2.1.0|<4.2.0', [language('A')]),
+        version('vers:intdot/>1.2.0|<2.4.0', [language('B')]),
+        version('>1|<3', [language('C')]),
+        range('>2|<5', [language('D')]),
+      ])
+    )
+    expect(result.infos).to.have.length(0)
   })
 
   it('does not compare ranges of different syntaxes or vers schemes', async function () {

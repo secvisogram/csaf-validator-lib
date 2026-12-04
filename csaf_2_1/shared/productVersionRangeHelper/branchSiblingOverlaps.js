@@ -11,11 +11,12 @@ import {
 const validateBranch = ajv.compile(branchSchema)
 
 /**
- * @typedef {import('ajv/dist/core.js').JTDDataType<typeof branchSchema>} Branch
- */
-
-/**
- * @typedef {{ index: number; name: string; syntax: 'vers' | 'vls' }} SiblingRange
+ * @typedef {{
+ *   index: number
+ *   name: string
+ *   syntax: 'vers' | 'vls'
+ *   hasBranches: boolean
+ * }} SiblingRange
  */
 
 /** @type {(compare: (a: any, b: any) => number) => (a: any, b: any) => number} */
@@ -106,10 +107,9 @@ function candidatePairs(ranges, versChecker) {
 }
 
 /**
- * Finds overlapping `PVRSS+b` siblings: product version ranges in the VERS
- * or the legacy "vls" syntax that only have `branches` and are on the same level.
- * Ranges of different syntaxes are not compared. Requires that `initVers`
- * and `initVls` have been awaited before.
+ * Finds overlapping sibling product version ranges in the VERS or the legacy "vls" syntax on the same level
+ * where at least one of the two only has `branches` (`PVRSS+b`). Pairs of two leaf ranges are not reported.
+ * Ranges of different syntaxes are not compared. Requires that `initVers` and `initVls` have been awaited before.
  *
  * Each overlapping pair is returned once, with the `/name` of the later sibling as `instancePath`.
  *
@@ -134,13 +134,23 @@ export function findBranchSiblingOverlaps(branches) {
       if (!validateBranch(branch)) return
       if (
         branch.category === 'product_version_range' &&
-        branch.branches !== undefined &&
         branch.name !== undefined
       ) {
+        const hasBranches = branch.branches !== undefined
         if (isValidVers(branch.name)) {
-          ranges.push({ index, name: branch.name, syntax: 'vers' })
+          ranges.push({
+            index,
+            name: branch.name,
+            syntax: 'vers',
+            hasBranches,
+          })
         } else if (isValidVls(branch.name)) {
-          ranges.push({ index, name: branch.name, syntax: 'vls' })
+          ranges.push({
+            index,
+            name: branch.name,
+            syntax: 'vls',
+            hasBranches,
+          })
         }
       }
       walk(branch.branches, `${basePath}/${index}/branches`)
@@ -153,6 +163,7 @@ export function findBranchSiblingOverlaps(branches) {
 
     for (const [earlier, later] of candidatePairs(ranges, versOverlaps)) {
       const [a, b] = [ranges[earlier], ranges[later]]
+      if (!a.hasBranches && !b.hasBranches) continue
       if (a.syntax === b.syntax && overlaps[b.syntax](a.name, b.name)) {
         found.push({
           instancePath: `${basePath}/${b.index}/name`,

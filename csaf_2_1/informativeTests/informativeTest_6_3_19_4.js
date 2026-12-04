@@ -22,9 +22,8 @@ const validateInput = ajv.compile(inputSchema)
 /**
  * This implements the informative test 6.3.19.4 of the CSAF 2.1 standard.
  *
- * It is checked that product version ranges in the VERS or "vls" syntax in
- * `/product_tree/branches` do not overlap with sibling product version ranges
- * that only have `branches` (`PVRSS+b`).
+ * It is checked that product version ranges in the VERS or "vls" syntax in `/product_tree/branches`
+ * do not overlap with sibling product version ranges that only have `branches` (`PVRSS+b`).
  *
  * @param {unknown} doc
  */
