@@ -1,9 +1,7 @@
 import { compareZonedDateTimes } from '../../lib/shared/dateHelper.js'
-import { Ajv } from 'ajv/dist/jtd.js'
+import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 import semver from 'semver'
 import * as docUtils from '../../lib/mandatoryTests/shared/docUtils.js'
-
-const ajv = new Ajv()
 
 const revisionHistorySchema = /** @type {const} */ ({
   additionalProperties: true,

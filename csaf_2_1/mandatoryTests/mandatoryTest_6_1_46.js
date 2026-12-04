@@ -1,9 +1,7 @@
-import { Ajv } from 'ajv/dist/jtd.js'
+import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 import csafAjv from '../csafAjv.js'
 import bcpLanguageTagChecker from '../../lib/shared/bcpLanguageTagChecker.js'
 import { getSsvcNamespaceLanguageTags } from '../shared/ssvcNamespaces.js'
-
-const ajv = new Ajv()
 
 /*
   This is the jtd schema that needs to match the input document so that the

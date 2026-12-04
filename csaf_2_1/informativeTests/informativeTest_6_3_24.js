@@ -1,10 +1,8 @@
-import { Ajv } from 'ajv/dist/jtd.js'
+import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 import testURL from '#lib/informativeTests/shared/testURL.js'
 import * as openpgp from 'openpgp'
 
 const INSTANCE_PATH = '/document/publisher/contact/public_openpgp_key_url'
-
-const ajv = new Ajv()
 
 /*
   This is the jtd schema that needs to match the input document so that the

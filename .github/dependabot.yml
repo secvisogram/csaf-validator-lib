@@ -6,9 +6,9 @@ updates:
   - package-ecosystem: "npm"
     directory: "/"
     schedule:
-      interval: "weekly"
+      interval: "daily"
     cooldown:
-      default-days: 3
+      default-days: 1
       semver-major-days: 30
     groups:
       npm-production-dependencies:
