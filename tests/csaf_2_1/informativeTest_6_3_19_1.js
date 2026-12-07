@@ -1,4 +1,3 @@
-import isBrowserRuntime from '../shared/isBrowserRuntime.js'
 import { informativeTest_6_3_19_1 } from '../../csaf_2_1/informativeTests.js'
 
 const leaf = (/** @type {string} */ name, /** @type {string} */ productId) => ({
@@ -13,7 +12,7 @@ const vendor = (/** @type {unknown[]} */ branches) => ({
   },
 })
 
-describe.skipIf(isBrowserRuntime)('informativeTest_6_3_19_1', function () {
+describe('informativeTest_6_3_19_1', function () {
   it('skips documents not matching the input schema', async function () {
     const result = await informativeTest_6_3_19_1({
       product_tree: { branches: 'invalid' },

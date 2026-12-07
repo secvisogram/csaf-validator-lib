@@ -91,6 +91,48 @@ function compareVersions(a, b) {
 }
 
 /**
+ * Compares purely numeric versions like `1.2.3`, which are always comparable.
+ *
+ * @param {string} a
+ * @param {string} b
+ * @returns {number}
+ */
+export function compareNumericVersions(a, b) {
+  return compareVersions(a, b) ?? 0
+}
+
+/**
+ * Closed hull of the versions a vls range can match, `undefined` means open.
+ *
+ * @param {string} range
+ * @returns {{ lo: string | undefined, hi: string | undefined } | undefined}
+ *   `undefined` if the range is invalid or has non-numeric versions
+ */
+export function vlsBounds(range) {
+  const constraints = parseVls(range)
+  if (!constraints) return undefined
+  if (!constraints.every((c) => /^\d+(\.\d+)*$/.test(c.version))) {
+    return undefined
+  }
+  if (constraints.some((c) => c.op === '!=')) {
+    return { lo: undefined, hi: undefined }
+  }
+  const versions = constraints.map((c) => c.version)
+  const min = versions.reduce((a, b) =>
+    compareNumericVersions(a, b) <= 0 ? a : b
+  )
+  const max = versions.reduce((a, b) =>
+    compareNumericVersions(a, b) >= 0 ? a : b
+  )
+  const at = (/** @type {string} */ v) =>
+    constraints.filter((c) => compareVersions(c.version, v) === 0)
+  return {
+    lo: at(min).some((c) => c.op === '<' || c.op === '<=') ? undefined : min,
+    hi: at(max).some((c) => c.op === '>' || c.op === '>=') ? undefined : max,
+  }
+}
+
+/**
  * Sorts and deduplicates versions.
  *
  * @param {string[]} versions
