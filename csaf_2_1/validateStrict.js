@@ -2,7 +2,7 @@ import * as mandatory from './mandatoryTests.js'
 import * as recommended from './recommendedTests.js'
 import * as informative from './informativeTests.js'
 import * as schema from './schemaTests.js'
-import validate from './validate.js'
+import validate from '../lib/validate.js'
 
 const validTests =
   /** @type {import('../lib/shared/types.js').DocumentTest[]} */ (

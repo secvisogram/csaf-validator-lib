@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
+import * as basic from '../../csaf_2_1/basic.js'
+import * as extended from '../../csaf_2_1/extended.js'
+import * as externalRequestFree from '../../csaf_2_1/externalRequestFree.js'
+import * as full from '../../csaf_2_1/full.js'
 import * as informative from '../../csaf_2_1/informativeTests.js'
+import * as nonExternalRequestFree from '../../csaf_2_1/nonExternalRequestFree.js'
 import * as mandatory from '../../csaf_2_1/mandatoryTests.js'
 import * as recommended from '../../csaf_2_1/recommendedTests.js'
 import * as schema from '../../csaf_2_1/schemaTests.js'
@@ -37,7 +42,23 @@ describe('csaf_2_1/validateStrict', () => {
     )
   })
 
-  it('rejects a 2.0-only function', async () => {
+  it('accepts every test of the presets', async () => {
+    const presets = {
+      basic,
+      extended,
+      full,
+      externalRequestFree,
+      nonExternalRequestFree,
+    }
+    for (const [name, preset] of Object.entries(presets)) {
+      await expect(
+        validateStrict(Object.values(preset), {}),
+        name
+      ).resolves.toBeDefined()
+    }
+  })
+
+  it('rejects csaf_2_0_strict', async () => {
     await expect(validateStrict([csaf_2_0_strict], {})).rejects.toThrow(
       notDefinedError
     )

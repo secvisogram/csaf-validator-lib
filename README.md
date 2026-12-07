@@ -643,8 +643,9 @@ This module exports the implemented tests in `full.js` except for the tests in t
 Same signature and behavior as [`validateStrict.js`](#module-validatestrictjs),
 but the allowlist consists of the exports of `csaf_2_1/schemaTests.js`,
 `csaf_2_1/mandatoryTests.js`, `csaf_2_1/recommendedTests.js` and
-`csaf_2_1/informativeTests.js`. Any other test function (including CSAF 2.0
-tests) is rejected. See [Strict Mode](#strict-mode) for more details.
+`csaf_2_1/informativeTests.js`. Any test function that is not an export of
+these modules is rejected. Tests shared between CSAF 2.0 and 2.1 are accepted
+by both validators. See [Strict Mode](#strict-mode) for more details.
 
 [(back to top)](#bsi-csaf-validator-lib)
 
