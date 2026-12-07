@@ -26,6 +26,7 @@
       - [Module `csaf_2_1/full.js`](#module-csaf_2_1fulljs)
       - [Module `csaf_2_1/nonExternalRequestFree.js`](#module-csaf_2_1nonexternalrequestfreejs)
       - [Module `csaf_2_1/externalRequestFree.js`](#module-csaf_2_1externalrequestfreejs)
+      - [Module `csaf_2_1/validateStrict.js`](#module-csaf_2_1validatestrictjs)
     - [Module `validate.js`](#module-validatejs)
     - [Module `validateStrict.js`](#module-validatestrictjs)
     - [Module `strip.js`](#module-stripjs)
@@ -143,6 +144,9 @@ those resulting from user input) may result in a **code execution
 vulnerability**. Therefore, the check of the test function to determine whether
 it is benign **MUST be done before calling** it.
 To proceed this dangerous path, use the `validate` function.
+
+CSAF 2.1 has its own strict validator, `csaf_2_1/validateStrict.js`, with an
+allowlist made of the CSAF 2.1 tests only.
 
 [(back to top)](#bsi-csaf-validator-lib)
 
@@ -631,6 +635,17 @@ This module exports the implemented tests in the `non-external-request-free` pre
 #### Module `csaf_2_1/externalRequestFree.js`
 
 This module exports the implemented tests in `full.js` except for the tests in the `non-external-request-free` preset defined in [CSAF 2.1 §6.4.3](https://github.com/oasis-tcs/csaf/blob/55bcf04835f4a08cd5ee0ae534106c5f1692d993/csaf_2.1/prose/share/csaf-v2.1-draft.md#643-additional-presets). It contains the tests implemented by this library only; see [Known Issues](#known-issues).
+
+[(back to top)](#bsi-csaf-validator-lib)
+
+#### Module `csaf_2_1/validateStrict.js`
+
+Same signature and behavior as [`validateStrict.js`](#module-validatestrictjs),
+but the allowlist consists of the exports of `csaf_2_1/schemaTests.js`,
+`csaf_2_1/mandatoryTests.js`, `csaf_2_1/recommendedTests.js` and
+`csaf_2_1/informativeTests.js`. Any test function that is not an export of
+these modules is rejected. Tests shared between CSAF 2.0 and 2.1 are accepted
+by both validators. See [Strict Mode](#strict-mode) for more details.
 
 [(back to top)](#bsi-csaf-validator-lib)
 
