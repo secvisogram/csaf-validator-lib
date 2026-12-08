@@ -369,7 +369,6 @@ The following tests are not yet implemented and therefore missing:
 
 - Informative Test 6.3.13
 - Informative Test 6.3.16
-- Informative Test 6.3.19.5
 - Informative Test 6.3.21.2
 
 #### Module `csaf_2_1/schemaTests.js`
@@ -586,6 +585,7 @@ export const informativeTest_6_3_19_1: DocumentTest
 export const informativeTest_6_3_19_2: DocumentTest
 export const informativeTest_6_3_19_3: DocumentTest
 export const informativeTest_6_3_19_4: DocumentTest
+export const informativeTest_6_3_19_5: DocumentTest
 export const informativeTest_6_3_20: DocumentTest
 export const informativeTest_6_3_21_1: DocumentTest
 export const informativeTest_6_3_21_3: DocumentTest

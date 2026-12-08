@@ -20,6 +20,7 @@ export { informativeTest_6_3_19_1 } from './informativeTests/informativeTest_6_3
 export { informativeTest_6_3_19_2 } from './informativeTests/informativeTest_6_3_19_2.js'
 export { informativeTest_6_3_19_3 } from './informativeTests/informativeTest_6_3_19_3.js'
 export { informativeTest_6_3_19_4 } from './informativeTests/informativeTest_6_3_19_4.js'
+export { informativeTest_6_3_19_5 } from './informativeTests/informativeTest_6_3_19_5.js'
 export { informativeTest_6_3_20 } from './informativeTests/informativeTest_6_3_20.js'
 export { informativeTest_6_3_21_1 } from './informativeTests/informativeTest_6_3_21_1.js'
 export { informativeTest_6_3_21_3 } from './informativeTests/informativeTest_6_3_21_3.js'
