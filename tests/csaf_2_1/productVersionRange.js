@@ -22,6 +22,7 @@ const sibling = (overrides) => ({
   name: undefined,
   hasBranches: false,
   productId: 'A',
+  namePath: '/product_tree/branches/0/name',
   ...overrides,
 })
 

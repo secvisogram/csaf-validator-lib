@@ -81,6 +81,7 @@ const validateBranch = ajv.compile(branchSchema)
  *   name: string | undefined
  *   hasBranches: boolean
  *   productId: string | undefined
+ *   namePath: string
  * }} Sibling
  *   A branch and its own `product_id` (not the ones of its descendants).
  *
@@ -260,12 +261,13 @@ function collectCtpvrsByProductIdRecursive(
   if (!Array.isArray(branches)) return
 
   /** @type {Array<Sibling | undefined>} */
-  const siblingsByIndex = branches.map((branch) =>
+  const siblingsByIndex = branches.map((branch, index) =>
     validateBranch(branch)
       ? {
           category: branch.category,
           name: branch.name,
           hasBranches: branch.branches !== undefined,
+          namePath: `${basePath}/${index}/name`,
           productId:
             typeof branch.product?.product_id === 'string'
               ? branch.product.product_id

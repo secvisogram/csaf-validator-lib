@@ -32,60 +32,116 @@ const vendor = (/** @type {unknown[]} */ branches) => ({
 })
 
 describe('informativeTest_6_3_19_5', function () {
-  it('skips documents not matching the input schema or without branches', async function () {
+  it('skips documents not matching the input schema or without products below a range', async function () {
     expect(
       (await informativeTest_6_3_19_5({ product_tree: { branches: 'x' } }))
         .infos
     ).to.have.length(0)
     expect((await informativeTest_6_3_19_5({})).infos).to.have.length(0)
+    expect(
+      (
+        await informativeTest_6_3_19_5(
+          vendor([range('>1|<5', []), version('2', [language('B')])])
+        )
+      ).infos
+    ).to.have.length(0)
   })
 
-  it('ignores leaves, invalid ranges, invalid versions and other categories', async function () {
+  it('reports PVSS+b contained in a VERS range', async function () {
+    const result = await informativeTest_6_3_19_5(
+      vendor([
+        range('vers:semver/>1.0.0|<3.0.0', [language('A')]),
+        version('2.0.0', [language('B')]),
+        version('4.0.0', [language('C')]),
+      ])
+    )
+    expect(result.infos.map((i) => i.instancePath)).to.deep.equal([
+      '/product_tree/branches/0/branches/1/name',
+    ])
+  })
+
+  it('supports vls and leaf ranges, and ignores leaves and other categories', async function () {
+    const result = await informativeTest_6_3_19_5(
+      vendor([
+        range('>1|<5', 'A'),
+        version('2', [language('B')]),
+        version('3', 'C'),
+        { category: 'product_name', name: '3', branches: [language('D')] },
+        version('9', [language('E')]),
+      ])
+    )
+    expect(result.infos.map((i) => i.instancePath)).to.deep.equal([
+      '/product_tree/branches/0/branches/1/name',
+    ])
+  })
+
+  it('reports a +b version inside a leaf (+l) range', async function () {
+    const result = await informativeTest_6_3_19_5(
+      vendor([
+        range('vers:intdot/>2.1.0|<4.2.0', 'A'),
+        version('3.0.0', [language('B')]),
+      ])
+    )
+    expect(result.infos).to.have.length(1)
+  })
+
+  it('excludes the boundaries of a VERS range', async function () {
     const result = await informativeTest_6_3_19_5(
       vendor([
         range('vers:intdot/>2.1.0|<4.2.0', [language('A')]),
-        range('vers:intdot/>2.1.0|<4.2.0', 'B'),
-        range('>1||', [language('C')]),
-        { category: 'product_version_range', branches: [language('D')] },
-        { category: 'product_name', name: '3.0.0', branches: [language('E')] },
-        version('3.0.0', 'F'),
-        version('abc', [language('G')]),
-        { category: 'product_version', branches: [language('H')] },
-        'invalid branch',
+        version('2.1.0', [language('B')]),
+        version('4.2.0', [language('C')]),
       ])
     )
     expect(result.infos).to.have.length(0)
   })
 
-  it('reports each contained version at its range, also on nested levels', async function () {
-    const result = await informativeTest_6_3_19_5({
-      product_tree: {
-        branches: [
-          {
-            category: 'vendor',
-            name: 'X',
-            branches: [
-              range('vers:semver/>1.0.0|<3.0.0', [language('A')]),
-              version('1.5.0', [language('B')]),
-              version('2.5.0', [language('C')]),
-              version('4.0.0', [language('D')]),
-              {
-                category: 'product_name',
-                name: 'Y',
-                branches: [
-                  range('>1|<3', [language('E')]),
-                  version('2', [language('F')]),
-                ],
-              },
-            ],
-          },
-        ],
-      },
-    })
-    expect(result.infos.map((i) => i.instancePath)).to.deep.equal([
-      '/product_tree/branches/0/branches/4/branches/0/name',
-      '/product_tree/branches/0/branches/0/name',
-      '/product_tree/branches/0/branches/0/name',
-    ])
+  it('does not compare versions in different parents or below the range', async function () {
+    const result = await informativeTest_6_3_19_5(
+      vendor([
+        range('>1|<5', [version('2', [language('A')])]),
+        {
+          category: 'product_name',
+          name: 'P',
+          branches: [version('3', [language('B')])],
+        },
+      ])
+    )
+    expect(result.infos).to.have.length(0)
+  })
+
+  it('ignores unsupported schemes and vers:none, reports all for vers:all', async function () {
+    const run = async (/** @type {string} */ name) =>
+      (
+        await informativeTest_6_3_19_5(
+          vendor([
+            range(name, [language('A')]),
+            version('2.0.0', [language('B')]),
+          ])
+        )
+      ).infos.length
+    expect(await run('vers:pypi/>1|<3')).to.equal(0)
+    expect(await run('vers:intdot/*')).to.equal(1)
+    expect(await run('vers:none/')).to.equal(0)
+  })
+
+  it('does not interpret vls syntax inside a version name', async function () {
+    const result = await informativeTest_6_3_19_5(
+      vendor([
+        range('>2|<4', [language('A')]),
+        version('9|>0', [language('B')]),
+      ])
+    )
+    expect(result.infos).to.have.length(0)
+  })
+
+  it('reports a version once per range', async function () {
+    const result = await informativeTest_6_3_19_5(
+      vendor([
+        range('>1|<5', [language('A'), language('B')]),
+        version('2', [language('C')]),
+      ])
+    )
+    expect(result.infos).to.have.length(1)
   })
 })

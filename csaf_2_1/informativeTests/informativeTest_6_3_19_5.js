@@ -1,10 +1,17 @@
-import { Ajv } from 'ajv/dist/jtd.js'
-import { branchSchema } from '../shared/productVersionRangeHelper/productVersionRange.js'
-import { findBranchSiblingOverlaps } from '../shared/productVersionRangeHelper/branchSiblingOverlaps.js'
-import { initVers } from '../shared/productVersionRangeHelper/versRangesOverlap.js'
-import { initVls } from '../shared/productVersionRangeHelper/vls.js'
-
-const ajv = new Ajv()
+import { jtdAjv as ajv } from '#lib/jtdAjv.js'
+import {
+  branchSchema,
+  collectCtpvrsByProductId,
+  hasOnlyBranches,
+  isPvss,
+} from '../shared/productVersionRangeHelper/productVersionRange.js'
+import {
+  createVersMatcher,
+  initVers,
+  isValidVers,
+} from '../shared/productVersionRangeHelper/versRangesOverlap.js'
+import { initVls, isValidVls } from '../shared/productVersionRangeHelper/vls.js'
+import { createVlsContainsChecker } from '../shared/productVersionRangeHelper/vlsRangesOverlap.js'
 
 const inputSchema = /** @type {const} */ ({
   additionalProperties: true,
@@ -24,9 +31,11 @@ const validateInput = ajv.compile(inputSchema)
 /**
  * This implements the informative test 6.3.19.5 of the CSAF 2.1 standard.
  *
- * It is checked that product versions of sibling elements that only have
- * `branches` (`PVSS+b`) are not part of a product version range in the VERS
- * or "vls" syntax in `/product_tree/branches`.
+ * For each element with a product version range (`EPVR`) in `/product_tree/branches`
+ * it is checked that the product versions of sibling elements of the range
+ * that only have `branches` (`PVSS+b`) are not part of the product version range (`CTPVR`).
+ *
+ * Every product version is reported once per range.
  *
  * @param {unknown} doc
  */
@@ -35,19 +44,75 @@ export async function informativeTest_6_3_19_5(doc) {
     infos: /** @type {Array<{ instancePath: string; message: string }>} */ ([]),
   }
 
-  if (!validateInput(doc) || !doc.product_tree?.branches?.length) {
+  if (!validateInput(doc)) {
+    return ctx
+  }
+
+  const ctpvrsByProductId = collectCtpvrsByProductId(doc.product_tree?.branches)
+  if (ctpvrsByProductId.size === 0) {
     return ctx
   }
 
   await Promise.all([initVers(), initVls()])
 
-  for (const { instancePath, range, version } of findBranchSiblingOverlaps(
-    doc.product_tree.branches
-  )) {
-    ctx.infos.push({
-      instancePath,
-      message: `Product version range "${range}" contains the sibling product version "${version}".`,
-    })
+  const versMatcher = createVersMatcher(
+    [...ctpvrsByProductId.values()].flatMap((entries) =>
+      entries.flatMap(({ siblings }) =>
+        siblings.flatMap((sibling) =>
+          isPvss(sibling) &&
+          hasOnlyBranches(sibling) &&
+          sibling.name !== undefined
+            ? [sibling.name]
+            : []
+        )
+      )
+    )
+  )
+
+  const vlsContains = createVlsContainsChecker()
+  /**
+   * @param {string} range vers or vls
+   * @param {string} version
+   */
+  const contains = (range, version) =>
+    isValidVers(range)
+      ? versMatcher(range, version)
+      : vlsContains(range, version)
+
+  // A range is shared by all products below it, so each finding is reported once.
+  /** @type {Set<string>} */
+  const reported = new Set()
+
+  for (const entries of ctpvrsByProductId.values()) {
+    for (const { ctpvr, siblings } of entries) {
+      const rangeName = ctpvr.name
+      if (
+        rangeName === undefined ||
+        !(isValidVers(rangeName) || isValidVls(rangeName))
+      ) {
+        continue
+      }
+
+      for (const sibling of siblings) {
+        if (
+          !isPvss(sibling) ||
+          !hasOnlyBranches(sibling) ||
+          sibling.name === undefined ||
+          !contains(rangeName, sibling.name)
+        ) {
+          continue
+        }
+
+        const key = `${sibling.namePath}\n${ctpvr.namePath}`
+        if (reported.has(key)) continue
+        reported.add(key)
+
+        ctx.infos.push({
+          instancePath: sibling.namePath,
+          message: `Product version "${sibling.name}" is part of the sibling product version range "${rangeName}".`,
+        })
+      }
+    }
   }
 
   return ctx
