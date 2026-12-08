@@ -3,9 +3,7 @@ import {
   branchSchema,
   collectCtpvrsByProductId,
   collectProductStatusGroupsByProductId,
-  collectPvrss,
-  filterLeaf,
-  filterVls,
+  collectVlsLeafPvrss,
 } from '../shared/productVersionRangeHelper/productVersionRange.js'
 import { initVls, isValidVls } from '../shared/productVersionRangeHelper/vls.js'
 import { createVlsOverlapChecker } from '../shared/productVersionRangeHelper/vlsRangesOverlap.js'
@@ -116,7 +114,7 @@ export async function recommendedTest_6_2_50_2(doc) {
         }
 
         // PVRSS+l-vls
-        const vlsSiblings = filterVls(filterLeaf(collectPvrss(productCtpvr)))
+        const vlsSiblings = collectVlsLeafPvrss(productCtpvr)
 
         for (const sibling of vlsSiblings) {
           const siblingGroups = productStatusGroupsByProductId.get(

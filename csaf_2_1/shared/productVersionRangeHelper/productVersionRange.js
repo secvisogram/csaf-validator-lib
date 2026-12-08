@@ -71,10 +71,9 @@ const validateBranch = ajv.compile(branchSchema)
  *   ctpvr: Sibling
  *   siblings: Sibling[]
  * }} ProductCtpvr
- *   A product (`EPVRPID`, at `instancePath`) together with one `CTPVR`
- *   above it. `siblings` are all branches on the same level as the
- *   `CTPVR`, including the `CTPVR` itself (see `collectPvrss`). The
- *   array is shared by all products below that level.
+ *   A product (`EPVRPID`, at `instancePath`) together with one `CTPVR` above it.
+ *   `siblings` are all branches on the same level as the `CTPVR`,
+ *   including the `CTPVR` itself. The array is shared by all products below that level.
  *
  * @typedef {{
  *   category: string | undefined
@@ -125,18 +124,6 @@ export function hasOnlyBranches(sibling) {
 }
 
 /**
- * Gets the `PVRSS` siblings of a product's `CTPVR` (without the `CTPVR` itself).
- *
- * @param {ProductCtpvr} productCtpvr
- * @returns {Sibling[]}
- */
-export function collectPvrss(productCtpvr) {
-  return productCtpvr.siblings.filter(
-    (sibling) => sibling !== productCtpvr.ctpvr && isPvrss(sibling)
-  )
-}
-
-/**
  * Keeps only the leaf siblings.
  *
  * @param {Sibling[]} siblings
@@ -147,31 +134,11 @@ export function filterLeaf(siblings) {
 }
 
 /**
- * Keeps only siblings whose name is a valid "vers" range.
- *
- * @param {Sibling[]} siblings leaf siblings
- * @returns {Array<{ productId: string; name: string }>}
- */
-export function filterVers(siblings) {
-  return siblings.flatMap((sibling) =>
-    sibling.name !== undefined && isValidVers(sibling.name)
-      ? [
-          {
-            productId: /** @type {string} */ (sibling.productId),
-            name: sibling.name,
-          },
-        ]
-      : []
-  )
-}
-
-/**
- * Gets the `PVRSS+l-vers` siblings (product version range siblings that are
- * leaves with a valid "vers" range) of a product's `CTPVR`. Equivalent to
- * `filterVers(filterLeaf(collectPvrss(...)))`, but computed once per sibling
- * list instead of once per product. The returned array is shared and must not
- * be modified. Unlike `collectPvrss` it includes the `CTPVR` itself, which
- * callers skip by comparing `sibling` with `productCtpvr.ctpvr`.
+ * Gets the `PVRSS+l-vers` siblings (product version range siblings that are leaves with a valid "vers" range)
+ * of a product's `CTPVR`. Computed once per sibling list instead of once per product.
+ * The returned array is shared and must not be modified.
+ * Unlike `collectVlsLeafPvrss` it includes the `CTPVR` itself,
+ * which callers skip by comparing `sibling` with `productCtpvr.ctpvr`.
  *
  * @param {ProductCtpvr} productCtpvr
  * @returns {VersLeafPvrss[]}
@@ -199,6 +166,30 @@ export function collectVersLeafPvrss(productCtpvr) {
 }
 
 /**
+ * Gets the `PVRSS+l-vls` siblings (product version range siblings that are leaves with a valid legacy "vls" range)
+ * of a product's `CTPVR`, without the `CTPVR` itself.
+ *
+ * @param {ProductCtpvr} productCtpvr
+ * @returns {Array<{ productId: string; name: string }>}
+ */
+export function collectVlsLeafPvrss(productCtpvr) {
+  return productCtpvr.siblings.flatMap((sibling) =>
+    sibling !== productCtpvr.ctpvr &&
+    isPvrss(sibling) &&
+    isLeaf(sibling) &&
+    sibling.name !== undefined &&
+    isValidVls(sibling.name)
+      ? [
+          {
+            productId: /** @type {string} */ (sibling.productId),
+            name: sibling.name,
+          },
+        ]
+      : []
+  )
+}
+
+/**
  * Names of all `CTPVR`s and their `PVRSS+l-vers` siblings.
  *
  * @param {Map<string, ProductCtpvr[]>} ctpvrsByProductId
@@ -222,25 +213,6 @@ export function collectVersRangeNames(ctpvrsByProductId) {
     }
   }
   return names
-}
-
-/**
- * Keeps only siblings whose name is a valid legacy "vls" range.
- *
- * @param {Sibling[]} siblings leaf siblings
- * @returns {Array<{ productId: string; name: string }>}
- */
-export function filterVls(siblings) {
-  return siblings.flatMap((sibling) =>
-    sibling.name !== undefined && isValidVls(sibling.name)
-      ? [
-          {
-            productId: /** @type {string} */ (sibling.productId),
-            name: sibling.name,
-          },
-        ]
-      : []
-  )
 }
 
 /**
@@ -310,9 +282,8 @@ function collectCtpvrsByProductIdRecursive(
 }
 
 /**
- * Finds all products (`EPVRPID`) below `product_version_range` branches
- * (`CTPVR`) and maps each product ID to one `ProductCtpvr` per `CTPVR`
- * on its path.
+ * Finds all products (`EPVRPID`) below `product_version_range` branches (`CTPVR`)
+ * and maps each product ID to one `ProductCtpvr` per `CTPVR` on its path.
  *
  * This doesn't decide which sets (`PVRSS`, `PVSS`, `OBCSS`, `+l`, `+b`) or
  * which range syntax (`vers:`, "vls") matters.

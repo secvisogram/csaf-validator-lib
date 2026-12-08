@@ -1,8 +1,7 @@
 import {
   collectCtpvrsByProductId,
-  collectPvrss,
+  collectVlsLeafPvrss,
   filterLeaf,
-  filterVls,
   hasOnlyBranches,
   isLeaf,
   isPvrss,
@@ -47,7 +46,7 @@ describe('productVersionRange helper', function () {
     expect(hasOnlyBranches(sibling({}))).to.equal(false)
   })
 
-  it('filters in stages: PVRSS, leaf, vls', function () {
+  it('collects vls leaf PVRSS without the CTPVR', function () {
     const siblings = [
       sibling({ category: 'product_version_range', name: '>1|<5' }),
       sibling({ category: 'product_version', name: '>1|<5' }),
@@ -60,15 +59,10 @@ describe('productVersionRange helper', function () {
       sibling({ category: 'product_version_range', name: '>1||' }),
       sibling({ category: 'product_version_range' }),
     ]
-    const pvrss = collectPvrss({
-      instancePath: '/p',
-      ctpvr: siblings[5],
-      siblings,
-    })
-    expect(pvrss).to.have.length(4)
-    const leaves = filterLeaf(pvrss)
-    expect(leaves).to.have.length(3)
-    expect(filterVls(leaves)).to.deep.equal([{ productId: 'A', name: '>1|<5' }])
+    expect(
+      collectVlsLeafPvrss({ instancePath: '/p', ctpvr: siblings[5], siblings })
+    ).to.deep.equal([{ productId: 'A', name: '>1|<5' }])
+    expect(filterLeaf(siblings)).to.have.length(5)
   })
 
   it('collects one entry per CTPVR above a product', function () {

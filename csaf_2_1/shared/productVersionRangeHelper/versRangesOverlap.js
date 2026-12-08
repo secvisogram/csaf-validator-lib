@@ -262,10 +262,7 @@ export function lowest(scheme) {
  */
 export function versRangeContainsVersion(range, version) {
   try {
-    return /** @type {typeof import('@csaf-rs/vers-rs')} */ (versRs).contains(
-      /** @type {any} */ (parseVers(range)),
-      version.trim()
-    )
+    return inRange(range, version)
   } catch {
     return false
   }
@@ -274,6 +271,8 @@ export function versRangeContainsVersion(range, version) {
 const ORDERED_SCHEMES = new Set(['semver', 'intdot', 'deb', 'npm', 'cargo'])
 
 /**
+ * Like `versRangeContainsVersion`, but throws if the range or version is invalid.
+ *
  * @param {string} range
  * @param {string} version
  */
@@ -302,9 +301,9 @@ function partition(sorted, pred) {
 }
 
 /**
- * Creates a replacement for `versRangeContainsVersion` for many ranges against
- * the same versions. The versions are sorted once per scheme, so a range needs
- * one probe per region between its boundaries instead of one per version.
+ * Creates a replacement for `versRangeContainsVersion` for many ranges against the same versions.
+ * The versions are sorted once per scheme, so a range needs one probe per region
+ * between its boundaries instead of one per version.
  *
  * @param {string[]} versions
  * @returns {(range: string, version: string) => boolean}
@@ -404,24 +403,13 @@ export function createVersMatcher(versions) {
 }
 
 /**
- * Creates a function that determines whether two product version ranges in
- * the VERS syntax (e.g. vers:semver/>2.1.0|<4.2.0) overlap, i.e. whether at
- * least one version exists that is in both ranges.
+ * Creates a cached check whether two VERS ranges (e.g. `vers:semver/>2.1.0|<4.2.0`)
+ * share at least one version. Ranges of different schemes or invalid VERS never overlap.
+ * Reuse the checker for many comparisons.
  *
- * The check is based on vers-rs: every boundary version of both ranges,
- * the gap behind it and the gap before the first boundary is probed.
- *
- * Ranges of different versioning schemes never overlap.
- * If a range is not valid VERS, `false` is returned so that no false positives are reported.
- *
- * The returned function caches results (the overlap is commutative) and the
- * membership checks of single versions, so it should be reused for many comparisons.
- *
- * If `ranges` are passed, they are indexed up front, which makes comparing
- * two of them cheap (see `buildOverlapIndex`).
- *
- * `bounds(range)` returns the hull `[start, end)` of a range as ranks of its scheme,
- * `null` if it matches nothing and `undefined` if it is not indexed.
+ * Passed `ranges` are indexed up front to make comparing them cheap.
+ * `bounds(range)` returns the hull `[start, end)` as ranks of its scheme,
+ * `null` if the range matches nothing and `undefined` if it is not indexed.
  *
  * @param {Iterable<string>} [ranges] ranges to index
  * @returns {((a: string, b: string) => boolean) & {
@@ -510,9 +498,8 @@ export function createVersOverlapChecker(ranges = []) {
 }
 
 /**
- * Whether the probe versions of `successor` and `lowest` are complete for all
- * versions of the range. Ranges that are not safe are not indexed, so that
- * they are always compared by probing.
+ * Whether the probe versions of `successor` and `lowest` are complete for all versions of the range.
+ * Ranges that are not safe are not indexed, so that they are always compared by probing.
  *
  * @param {ParsedVers} range
  * @returns {boolean}
@@ -538,9 +525,8 @@ function isSafeToIndex({ versioning_scheme: scheme, constraints }) {
  */
 
 /**
- * Orders the probe versions of each scheme once and turns every range into
- * intervals over that order. Two ranges overlap if their intervals intersect,
- * which needs no further vers-rs calls.
+ * Orders the probe versions of each scheme once and turns every range into intervals over that order.
+ * Two ranges overlap if their intervals intersect, which needs no further vers-rs calls.
  *
  * @param {Iterable<string>} ranges
  * @param {(range: string, version: string) => boolean} contains
@@ -668,9 +654,8 @@ function intervalsIntersect(a, b) {
 }
 
 /**
- * Returns a Debian version below `version`. A leading "~" sorts before
- * everything else, so there is no lowest Debian version and versions like "~"
- * are smaller than `lowest('deb')`.
+ * Returns a Debian version below `version`. A leading "~" sorts before everything else,
+ * so there is no lowest Debian version and versions like "~" are smaller than `lowest('deb')`.
  *
  * @param {string} version
  * @returns {string}
@@ -681,8 +666,8 @@ function belowDeb(version) {
 }
 
 /**
- * The versions to probe for a range: the lowest version of its scheme, every
- * boundary and the gap behind every boundary.
+ * The versions to probe for a range: the lowest version of its scheme,
+ * every boundary and the gap behind every boundary.
  *
  * @param {ParsedVers} range
  * @returns {string[]}
