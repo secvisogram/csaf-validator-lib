@@ -1,5 +1,5 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
-import { cwecIndex } from '../../lib/cwec.js'
+import { cwecMap } from '../../lib/cwec.js'
 import {
   compareZonedDateTimes,
   localDateToTimeZonedDate,
@@ -54,7 +54,7 @@ const cweSchema = /** @type {const} */ ({
 
 const validateCWE = ajv.compile(cweSchema)
 
-/** @type {Array<[string, string]> | undefined} */
+/** @type {Promise<Array<[string, string]>> | undefined} */
 let sortedCwecReleases
 
 /**
@@ -62,18 +62,23 @@ let sortedCwecReleases
  * and returns them sorted descending by date (newest first). Versions with the same date
  * keep the order of the `cwecMap`, which lists newer versions first.
  *
- * @returns {Array<[string, string]>}
+ * @returns {Promise<Array<[string, string]>>}
  */
 function getSortedCwecReleases() {
-  sortedCwecReleases ??= (() => {
+  sortedCwecReleases ??= (async () => {
     /** @type {Array<[string, string]>} */
     const releases = []
-    for (const { date, version } of cwecIndex) {
+    for (const [version, load] of cwecMap) {
+      const date = (await load()).default.date
       // Catalogue dates are day-granular; they are interpreted as the start of that day (UTC)
       releases.push([version, localDateToTimeZonedDate(date)])
     }
     return releases.sort((a, b) => compareZonedDateTimes(b[1], a[1]))
   })()
+  // do not cache a failed load, so later calls can retry
+  sortedCwecReleases.catch(() => {
+    sortedCwecReleases = undefined
+  })
   return sortedCwecReleases
 }
 
@@ -92,7 +97,7 @@ export async function recommendedTest_6_2_24(doc) {
   }
 
   const currentReleaseDate = doc.document.tracking.current_release_date
-  const cwecArray = getSortedCwecReleases()
+  const cwecArray = await getSortedCwecReleases()
 
   for (let i = 0; i < doc.vulnerabilities.length; ++i) {
     const vulnerability = doc.vulnerabilities[i]
