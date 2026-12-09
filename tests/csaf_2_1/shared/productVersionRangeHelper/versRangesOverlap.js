@@ -1,15 +1,84 @@
-import isBrowserRuntime from '../../../shared/isBrowserRuntime.js'
 import {
+  createVersMatcher,
   createVersOverlapChecker,
   initVers,
+  isSupportedVersScheme,
   isValidVers,
   lowest,
   successor,
+  versRangeContainsVersion,
   versRangesOverlap,
 } from '../../../../csaf_2_1/shared/productVersionRangeHelper/versRangesOverlap.js'
 
-describe.skipIf(isBrowserRuntime)('versRangesOverlap', function () {
+describe('versRangesOverlap', function () {
   beforeAll(initVers)
+
+  it('createVersMatcher handles equal, prerelease, epoch and unknown versions', function () {
+    /** @type {Record<string, { versions: string[]; ranges: string[] }>} */
+    const cases = {
+      intdot: {
+        versions: ['1', '1.0', '1.0.0', '1.0.1', '2.0', 'a|b', '1 2', 'x'],
+        ranges: ['<=1.0', '>1', '!=1.0.0', '1.0', '>=1.0|<2', '<1|>1.0.1'],
+      },
+      semver: {
+        versions: ['1.0.0+a', '1.0.0+b', '1.0.0-rc.1', '1.0.0', '1.0.1'],
+        ranges: ['>1.0.0-rc.1|<1.0.1', '1.0.0+a', '!=1.0.0', '<=1.0.0-rc.1'],
+      },
+      npm: {
+        versions: ['1.0.0-beta', '1.0.0', '2.0.0'],
+        ranges: ['>=1.0.0-beta|<2.0.0', '!=1.0.0'],
+      },
+      cargo: {
+        versions: ['0.1.0', '0.1.0-alpha', '1.0.0'],
+        ranges: ['<0.1.0', '>=0.1.0-alpha|<1.0.0'],
+      },
+      deb: {
+        versions: ['1.0~rc1', '1.0', '1:0.5', '2:0.1', '1.0-1', '~'],
+        ranges: ['<1.0', '>=1.0~rc1|<1:0.5', '!=1.0-1', '<=~|!=1.0'],
+      },
+    }
+    for (const [scheme, { versions, ranges }] of Object.entries(cases)) {
+      const matcher = createVersMatcher(versions)
+      for (const constraints of ranges) {
+        const range = `vers:${scheme}/${constraints}`
+        for (const version of [...versions, '3.0.0', '9:9']) {
+          expect(matcher(range, version), `${range} ${version}`).to.equal(
+            versRangeContainsVersion(range, version)
+          )
+        }
+      }
+    }
+  })
+
+  it('createVersMatcher agrees with versRangeContainsVersion', function () {
+    let seed = 7
+    const rand = (/** @type {number} */ n) => {
+      seed = (seed * 1103515245 + 12345) % 2147483648
+      return seed % n
+    }
+    const ops = ['<', '<=', '>', '>=', '!=', '=']
+    for (const scheme of ['intdot', 'semver']) {
+      const v = () =>
+        scheme === 'intdot'
+          ? `${rand(6)}.${rand(4)}`
+          : `${rand(6)}.${rand(4)}.${rand(3)}`
+      const versions = Array.from({ length: 20 }, v)
+      const matcher = createVersMatcher(versions)
+      for (let i = 0; i < 20; i++) {
+        const parts = Array.from(
+          { length: 1 + rand(4) },
+          () => ops[rand(ops.length)] + v()
+        )
+        const range = `vers:${scheme}/${parts.join('|')}`
+        if (!isValidVers(range)) continue
+        for (const version of versions) {
+          expect(matcher(range, version), `${range} ${version}`).to.equal(
+            versRangeContainsVersion(range, version)
+          )
+        }
+      }
+    }
+  })
   it('validates VERS ranges', function () {
     expect(isValidVers('vers:semver/>1.0.0|<2.0.0')).to.equal(true)
     expect(isValidVers('vers:semver/*')).to.equal(true)
@@ -227,6 +296,169 @@ describe.skipIf(isBrowserRuntime)('versRangesOverlap', function () {
     expect(
       versRangesOverlap('vers:intdot/>1.0.0|<3.0.0', 'vers:intdot/>2.0.0')
     ).to.equal(true)
+  })
+
+  it('indexed ranges give the same results as probing', function () {
+    let seed = 42
+    const random = (/** @type {number} */ max) => {
+      seed = (seed * 1664525 + 1013904223) % 4294967296
+      return seed % max
+    }
+    const comparators = ['>', '>=', '<', '<=', '=', '!=']
+    /** @type {Record<string, () => string>} */
+    const versionOf = {
+      semver: () =>
+        `${random(4)}.${random(3)}.${random(3)}${
+          random(4) === 0 ? '-alpha' : ''
+        }`,
+      npm: () => `${random(4)}.${random(3)}.${random(3)}`,
+      cargo: () => `${random(4)}.${random(3)}.${random(3)}`,
+      intdot: () => `${random(4)}.${random(3)}`,
+      deb: () => `${random(4)}.${random(3)}${random(3) === 0 ? '-1' : ''}`,
+    }
+    const schemes = Object.keys(versionOf)
+    /** @type {string[]} */
+    const ranges = ['vers:semver/*', 'vers:semver/>%', 'vers:semver/<1.0.0']
+    for (let i = 0; i < 120; i++) {
+      const scheme = schemes[random(schemes.length)]
+      const constraints = Array.from({ length: 1 + random(4) }, () => {
+        const comparator = comparators[random(comparators.length)]
+        return `${comparator}${versionOf[scheme]()}`
+      })
+      ranges.push(`vers:${scheme}/${constraints.join('|')}`)
+    }
+
+    const indexed = createVersOverlapChecker(ranges)
+    for (const a of ranges) {
+      for (const b of ranges) {
+        expect(indexed(a, b), `${a} ${b}`).to.equal(versRangesOverlap(a, b))
+      }
+    }
+  })
+
+  it('indexed ranges handle equal versions of different depth and versions below lowest', function () {
+    /** @type {[string, string, boolean][]} */
+    const pairs = [
+      ['vers:intdot/<=1', 'vers:intdot/>1.0', false],
+      ['vers:intdot/<=1.0', 'vers:intdot/>1.0.0', false],
+      ['vers:intdot/<=2.0', 'vers:intdot/>2.0.0', false],
+      ['vers:intdot/1', 'vers:intdot/!=1.0', false],
+      ['vers:intdot/<=1', 'vers:intdot/>=1.0', true],
+      ['vers:deb/~', 'vers:deb/<2:0.1', true],
+      ['vers:deb/~', 'vers:deb/<0', true],
+      ['vers:deb/<=~|!=1', 'vers:deb/!=1.0-1', true],
+      [' vers:intdot/>1|<3 ', 'vers:intdot/>2', true],
+    ]
+    const ranges = pairs.flatMap(([a, b]) => [a, b])
+    const indexed = createVersOverlapChecker(ranges)
+    for (const [a, b, expected] of pairs) {
+      expect(indexed(a, b), `${a} ${b}`).to.equal(expected)
+      expect(indexed(b, a), `${b} ${a}`).to.equal(expected)
+      expect(versRangesOverlap(a, b), `${a} ${b}`).to.equal(expected)
+    }
+  })
+
+  it('reports supported schemes', function () {
+    expect(isSupportedVersScheme('semver')).to.equal(true)
+    expect(isSupportedVersScheme('deb')).to.equal(true)
+    expect(isSupportedVersScheme('golang')).to.equal(false)
+    expect(isSupportedVersScheme('')).to.equal(false)
+  })
+
+  it('versRangeContainsVersion trims the version', function () {
+    expect(versRangeContainsVersion('vers:semver/>1.0.0', ' 2.0.0 ')).to.equal(
+      true
+    )
+    expect(versRangeContainsVersion('vers:semver/>1.0.0', ' 0.5.0 ')).to.equal(
+      false
+    )
+  })
+
+  it('indexed ranges find tail-only, multi-interval and extreme overlaps', function () {
+    /** @type {[string, string, boolean][]} */
+    const pairs = [
+      ['vers:semver/!=1.0.0', 'vers:semver/>3.0.0', true],
+      ['vers:semver/<1.0.0|>3.0.0', 'vers:semver/>=1.0.0|<=3.0.0', false],
+      ['vers:semver/<1.0.0|>3.0.0', 'vers:semver/>2.0.0|<4.0.0', true],
+      ['vers:semver/1.0.0|3.0.0|5.0.0', 'vers:semver/2.0.0|5.0.0', true],
+      ['vers:semver/1.0.0|3.0.0|5.0.0', 'vers:semver/2.0.0|4.0.0', false],
+      [
+        'vers:intdot/>=18446744073709551615',
+        'vers:intdot/<18446744073709551615',
+        false,
+      ],
+      ['vers:intdot/>=0|<=1', 'vers:intdot/!=0', true],
+      ['vers:semver/>1.0.0-alpha', 'vers:semver/<1.0.0', true],
+    ]
+    const ranges = pairs.flatMap(([a, b]) => [a, b])
+    const indexed = createVersOverlapChecker(ranges)
+    for (const [a, b, expected] of pairs) {
+      expect(indexed(a, b), `${a} ${b}`).to.equal(expected)
+      expect(indexed(b, a), `${b} ${a}`).to.equal(expected)
+      expect(versRangesOverlap(a, b), `${a} ${b}`).to.equal(expected)
+    }
+  })
+
+  it('indexed ranges are sorted correctly for many unordered versions', function () {
+    const versions = Array.from({ length: 40 }, (_, i) => 40 - i)
+    const ranges = versions.flatMap((v) => [
+      `vers:intdot/${v}`,
+      `vers:intdot/>${v}|<${v + 2}`,
+    ])
+    const indexed = createVersOverlapChecker(ranges)
+    for (const v of versions) {
+      expect(
+        indexed(`vers:intdot/${v}`, `vers:intdot/>${v}|<${v + 2}`)
+      ).to.equal(false)
+      expect(
+        indexed(`vers:intdot/${v + 1}`, `vers:intdot/>${v}|<${v + 2}`)
+      ).to.equal(true)
+      expect(
+        indexed(`vers:intdot/${v + 2}`, `vers:intdot/>${v}|<${v + 2}`)
+      ).to.equal(false)
+    }
+  })
+
+  it('indexed ranges fall back to probing for build metadata, deep intdot and leading tildes', function () {
+    /** @type {[string, string][]} */
+    const pairs = [
+      ['vers:cargo/!=2.3.0', 'vers:cargo/2.3.0+b1'],
+      ['vers:npm/2.0.0+0', 'vers:npm/>2.0.0'],
+      ['vers:semver/1.0.0+0', 'vers:semver/!=1.0.0'],
+      ['vers:semver/<=1.0.1+a', 'vers:semver/>1.0.1+0.0'],
+      ['vers:intdot/<=0.0.0.0.1.2', 'vers:intdot/!=0'],
+      [
+        'vers:intdot/<=18446744073709551615',
+        'vers:intdot/>18446744073709551614|!=5',
+      ],
+      ['vers:deb/>=~', 'vers:deb/<~-0A~'],
+    ]
+    const indexed = createVersOverlapChecker(pairs.flat())
+    for (const [a, b] of pairs) {
+      expect(indexed(a, b), `${a} ${b}`).to.equal(versRangesOverlap(a, b))
+      expect(indexed(b, a), `${b} ${a}`).to.equal(versRangesOverlap(b, a))
+    }
+    expect(indexed(pairs[0][0], pairs[0][1])).to.equal(true)
+    expect(indexed(pairs[4][0], pairs[4][1])).to.equal(true)
+  })
+
+  it('detects overlaps below the lowest regular Debian version', function () {
+    /** @type {[string, string, boolean][]} */
+    const pairs = [
+      ['vers:deb/<0~', 'vers:deb/<0~', true],
+      ['vers:deb/<0~', 'vers:deb/*', true],
+      ['vers:deb/<~', 'vers:deb/<~', true],
+      ['vers:deb/<~-0A~', 'vers:deb/>=~', true],
+      ['vers:deb/<1:0~', 'vers:deb/<1:0~', true],
+      ['vers:deb/<0~', 'vers:deb/>=0~', false],
+      ['vers:deb/<=~', 'vers:deb/>~', false],
+    ]
+    const indexed = createVersOverlapChecker(pairs.flatMap(([a, b]) => [a, b]))
+    for (const [a, b, expected] of pairs) {
+      expect(versRangesOverlap(a, b), `${a} ${b}`).to.equal(expected)
+      expect(versRangesOverlap(b, a), `${b} ${a}`).to.equal(expected)
+      expect(indexed(a, b), `${a} ${b}`).to.equal(expected)
+    }
   })
 
   it('createVersOverlapChecker is symmetric and consistent', function () {
