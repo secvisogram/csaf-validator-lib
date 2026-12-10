@@ -1,7 +1,5 @@
 import { PackageURL } from 'packageurl-js'
-import { Ajv } from 'ajv/dist/jtd.js'
-
-const ajv = new Ajv()
+import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 
 const fullProductNameSchema = /** @type {const} */ ({
   additionalProperties: true,

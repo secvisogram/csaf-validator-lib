@@ -1,7 +1,5 @@
-import { Ajv } from 'ajv/dist/jtd.js'
+import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 import { compareZonedDateTimes } from '../../lib/shared/dateHelper.js'
-
-const ajv = new Ajv()
 
 const inputSchema = /** @type {const} */ ({
   additionalProperties: true,

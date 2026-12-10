@@ -10,7 +10,7 @@ export default async function getHunspellAvailableLangs() {
         stderr
           .split('\n')
           .slice(3, -1)
-          .map((dct) => dct.split(path.sep).slice(-1))
+          .map((dct) => dct.split(path.sep).slice(-1)[0])
       )
     })
     child.stdin?.end()

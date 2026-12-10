@@ -1,6 +1,4 @@
-import { Ajv } from 'ajv/dist/jtd.js'
-
-const ajv = new Ajv()
+import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 
 /*
   This is the jtd schema that needs to match the input document so that the
@@ -35,6 +33,7 @@ const validate = ajv.compile(inputSchema)
  *   csaf_security_advisory
  *   csaf_vex
  *   csaf_deprecated_security_advisory
+ *   csaf_vulnerability_report
  *
  * @param {any} doc
  */
@@ -51,6 +50,7 @@ export function mandatoryTest_6_1_27_11(doc) {
     'csaf_security_advisory',
     'csaf_vex',
     'csaf_deprecated_security_advisory',
+    'csaf_vulnerability_report',
   ])
 
   if (
@@ -59,7 +59,7 @@ export function mandatoryTest_6_1_27_11(doc) {
   ) {
     isValid = false
     errors.push({
-      instancePath: '/vulnerabilities',
+      instancePath: '',
       message: 'needs vulnerabilities',
     })
   }

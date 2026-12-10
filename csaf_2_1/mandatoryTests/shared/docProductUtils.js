@@ -1,6 +1,4 @@
-import { Ajv } from 'ajv/dist/jtd.js'
-
-const ajv = new Ajv()
+import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 
 const fullProductNameSchema = /** @type {const} */ ({
   additionalProperties: true,
@@ -153,7 +151,8 @@ export const collectGroupIdsFromProductTree = (doc) => {
  * @returns {{id: string, instancePath: string}[]}
  */
 export const findMissingDefinitions = (entries, refs) => {
-  return refs.filter((ref) => !entries.some((e) => e.id === ref.id))
+  const definedIds = new Set(entries.map((e) => e.id))
+  return refs.filter((ref) => !definedIds.has(ref.id))
 }
 
 /**

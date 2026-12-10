@@ -1,4 +1,4 @@
-import { Ajv } from 'ajv/dist/jtd.js'
+import { jtdAjv } from '#lib/jtdAjv.js'
 import { isCanonicalUrl } from '../../lib/shared/urlHelper.js'
 
 /** @typedef {import('ajv/dist/jtd.js').JTDDataType<typeof inputSchema>} InputSchema */
@@ -10,8 +10,6 @@ import { isCanonicalUrl } from '../../lib/shared/urlHelper.js'
 /** @typedef {NonNullable<Metric['content']>} MetricContent */
 
 /** @typedef {{url?: string, category?: string}} Reference */
-
-const jtdAjv = new Ajv()
 
 const inputSchema = /** @type {const} */ ({
   additionalProperties: true,
@@ -78,7 +76,7 @@ function getCanonicalUrl(references, trackingId) {
     // Find the reference that matches our criteria
     /** @type {Reference| undefined} */
     const canonicalUrlReference = references.find((reference) =>
-      isCanonicalUrl(reference, trackingId)
+      isCanonicalUrl(reference, trackingId, true)
     )
 
     // When we find a matching reference, we know it has the url property
