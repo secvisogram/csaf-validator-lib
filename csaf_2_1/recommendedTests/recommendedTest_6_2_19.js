@@ -220,38 +220,39 @@ function calculateMetricScoreForCVSS3(
   metrics,
   version
 ) {
-  const args = /**
-   * @type {[
-   *   string,
-   *   string,
-   *   string,
-   *   string,
-   *   string,
-   *   string,
-   *   string,
-   *   string,
-   *   string,
-   *   string,
-   *   string,
-   *   string,
-   *   string,
-   *   string,
-   *   string,
-   *   string,
-   *   string,
-   *   string,
-   *   string,
-   *   string,
-   *   string,
-   *   string,
-   * ]}
-   */ (
-    calculateMetricArray({
-      mapping: cvss3Mapping,
-      metrics,
-      vector: vectorFromVectorString,
-    }).map((e) => e[1])
-  )
+  const args =
+    /**
+     * @type {[
+     *   string,
+     *   string,
+     *   string,
+     *   string,
+     *   string,
+     *   string,
+     *   string,
+     *   string,
+     *   string,
+     *   string,
+     *   string,
+     *   string,
+     *   string,
+     *   string,
+     *   string,
+     *   string,
+     *   string,
+     *   string,
+     *   string,
+     *   string,
+     *   string,
+     *   string,
+     * ]}
+     */ (
+      calculateMetricArray({
+        mapping: cvss3Mapping,
+        metrics,
+        vector: vectorFromVectorString,
+      }).map((e) => e[1])
+    )
   const metric = (version === '3.1' ? cvss31 : cvss30).calculateCVSSFromMetrics(
     ...args
   )

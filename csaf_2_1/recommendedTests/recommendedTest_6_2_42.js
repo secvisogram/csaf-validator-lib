@@ -137,8 +137,9 @@ function checkBranch(
   const currentHasMissingCategoryOrName =
     hasMissingCategoryOrName || !category || !name
 
-  const productIdentificationHelper /** @type {ProductIdentificationHelper} */ =
-    branch.product?.product_identification_helper
+  const productIdentificationHelper =
+    /** @type {ProductIdentificationHelper} */ branch.product
+      ?.product_identification_helper
   if (productIdentificationHelper) {
     const productIdentificationHelperPath = `${basePath}/product/product_identification_helper`
 

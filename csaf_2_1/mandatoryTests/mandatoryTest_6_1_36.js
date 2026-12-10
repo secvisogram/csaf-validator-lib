@@ -24,15 +24,16 @@ import { jtdAjv as ajv } from '#lib/jtdAjv.js'
   The spec groups the product statuses in groups. This grouping is
   expressed in this object.
  */
-const productStatus = /**
- * @type {const}
- * @satisfies {Record<string, ProductStatus[]>}
- */ ({
-  affected: ['first_affected', 'known_affected', 'last_affected'],
-  notAffected: ['known_not_affected'],
-  fixed: ['first_fixed', 'fixed'],
-  underInvestigation: ['under_investigation'],
-})
+const productStatus =
+  /**
+   * @type {const}
+   * @satisfies {Record<string, ProductStatus[]>}
+   */ ({
+    affected: ['first_affected', 'known_affected', 'last_affected'],
+    notAffected: ['known_not_affected'],
+    fixed: ['first_fixed', 'fixed'],
+    underInvestigation: ['under_investigation'],
+  })
 
 /**
  * This map holds prohibited category / product status combinations.
