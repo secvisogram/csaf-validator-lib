@@ -4,11 +4,10 @@
   `dev/languagetool/compose.yml` to start an instance.
  */
 
-import { Ajv } from 'ajv/dist/jtd.js'
+import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 import bcp47 from 'bcp47'
+import { walkPath } from '#lib/walkPaths.js'
 import { context } from '../../context.js'
-
-const ajv = new Ajv()
 
 const inputSchema = /** @type {const} */ ({
   additionalProperties: true,
@@ -24,8 +23,49 @@ const inputSchema = /** @type {const} */ ({
 
 const validateInput = ajv.compile(inputSchema)
 
+const CONCURRENCY = 6
+const REQUEST_TIMEOUT_MS = 30000
+
+const paths = [
+  '/document/acknowledgments[]/summary',
+  '/document/aggregate_severity/text',
+  '/document/distribution/text',
+  '/document/involvement/actions[]/summary',
+  '/document/involvement/entities[]/contact/details',
+  '/document/involvement/entity_groups[]/summary',
+  '/document/notes[]/audience',
+  '/document/notes[]/text',
+  '/document/notes[]/title',
+  '/document/publisher/contact/details',
+  '/document/publisher/issuing_authority',
+  '/document/references[]/summary',
+  '/document/title',
+  '/document/tracking/revision_history[]/summary',
+  '/product_tree/product_groups[]/summary',
+  '/vulnerabilities[]/acknowledgments[]/summary',
+  '/vulnerabilities[]/notes[]/audience',
+  '/vulnerabilities[]/notes[]/text',
+  '/vulnerabilities[]/notes[]/title',
+  '/vulnerabilities[]/references[]/summary',
+  '/vulnerabilities[]/remediations[]/details',
+  '/vulnerabilities[]/remediations[]/entitlements[]',
+  '/vulnerabilities[]/remediations[]/restart_required/details',
+  '/vulnerabilities[]/threats[]/details',
+  '/vulnerabilities[]/title',
+]
+
+/** @typedef {{ code: string; longCode?: string }} Language */
 /**
- * If the document language is given it MUST be tested that a grammar check for
+ * @typedef {object} Match
+ * @property {string} message
+ * @property {{ text: string; offset: number; length: number }} [context]
+ */
+
+/** @type {Map<string, Promise<Language[]>>} */
+const languageCache = new Map()
+
+/**
+ * If the document language is given it SHALL be tested that a grammar check for
  * the given language does not find any mistakes. The test SHALL be skipped if
  * the document language is not set. It SHALL fail if the given language is not
  * supported.
@@ -47,163 +87,137 @@ export async function informativeTest_6_3_16(doc) {
     return ctx
   }
 
-  const fallbackLang = bcp47.parse(lang)?.langtag.language.language
-
-  /*
-    Check if the language is supported by the languagetool server.
-   */
-  {
-    /**
-     * @typedef {object} Language
-     * @property {string} code
-     * @property {string} [longCode]
-     */
-
-    /** @typedef {Language[]} Response */
-
-    const res = await fetch(new URL('/v2/languages', context.languageToolUrl), {
-      headers: {
-        accept: 'application/json',
-      },
+  const languageToolLang = findLanguage(lang, await getLanguages())
+  if (!languageToolLang) {
+    ctx.infos.push({
+      instancePath: '/document/lang',
+      message: `language '${lang}' is not supported by languagetool`,
     })
-    if (!res.ok) {
-      throw new Error(
-        `request to languagetool at ${context.languageToolUrl} failed`
-      )
-    }
-
-    const json = /** @type {Response} */ (await res.json())
-
-    if (!json.some((l) => l.longCode === lang || l.code === fallbackLang)) {
-      ctx.infos.push({
-        instancePath: '/document/lang',
-        message: `language '${lang}' is not supported by languagetool`,
-      })
-    }
+    return ctx
   }
 
-  for (const path of [
-    '/document/acknowledgments[]/summary',
-    '/document/aggregate_severity/text',
-    '/document/distribution/text',
-    '/document/notes[]/audience',
-    '/document/notes[]/text',
-    '/document/notes[]/title',
-    '/document/publisher/issuing_authority',
-    '/document/references[]/summary',
-    '/document/title',
-    '/document/tracking/revision_history[]/summary',
-    '/product_tree/product_groups[]/summary',
-    '/vulnerabilities[]/acknowledgments[]/summary',
-    '/vulnerabilities[]/involvements[]/summary',
-    '/vulnerabilities[]/notes[]/audience',
-    '/vulnerabilities[]/notes[]/text',
-    '/vulnerabilities[]/notes[]/title',
-    '/vulnerabilities[]/references[]/summary',
-    '/vulnerabilities[]/remediations[]/details',
-    '/vulnerabilities[]/remediations[]/entitlements[]',
-    '/vulnerabilities[]/remediations[]/restart_required/details',
-    '/vulnerabilities[]/threats[]/details',
-    '/vulnerabilities[]/title',
-  ]) {
-    await checkPath(
-      [],
-      path.split('/').slice(1),
-      doc,
-      async (instancePath, text) => {
-        if (typeof text !== 'string') return
-        const result = await checkString(text, lang)
-        if (result.length) {
-          ctx.infos.push({
-            instancePath,
-            message: result.map((r) => r.message).join(' '),
-          })
+  // Identical texts (e.g. repeated titles) only need to be checked once.
+  /** @type {Map<string, string[]>} */
+  const pathsByText = new Map()
+  for (const path of paths) {
+    await walkPath(doc, path, async (instancePath, value) => {
+      if (typeof value === 'string' && value.trim()) {
+        const instancePaths = pathsByText.get(value)
+        if (instancePaths) instancePaths.push(instancePath)
+        else pathsByText.set(value, [instancePath])
+      }
+    })
+  }
+
+  // A failing request must not discard the results of the other texts.
+  /** @type {Map<string, string>} */
+  const messages = new Map()
+  const queue = [...pathsByText.keys()]
+  await Promise.all(
+    Array.from({ length: CONCURRENCY }, async () => {
+      for (let text; (text = queue.shift()) !== undefined; ) {
+        try {
+          const message = (await checkString(text, languageToolLang))
+            .map((m) => `"${flaggedText(m)}": ${m.message}`)
+            .join('; ')
+          if (message) messages.set(text, message)
+        } catch (error) {
+          const reason = error instanceof Error ? error.message : String(error)
+          messages.set(text, `grammar check failed: ${reason}`)
         }
       }
-    )
+    })
+  )
+
+  for (const [text, instancePaths] of pathsByText) {
+    const message = messages.get(text)
+    if (!message) continue
+    for (const instancePath of instancePaths) {
+      ctx.infos.push({ instancePath, message })
+    }
   }
 
   return ctx
 }
 
 /**
- * Checks the value behind `path` using the given `onCheck` function. This is a
- * recursive helper function to loop through the list of paths in the spec.
+ * The list of supported languages does not change, so it is requested only
+ * once per server. A failed request is not cached.
  *
- * @param {string[]} reminder
- * @param {string[]} path
- * @param {unknown} value
- * @param {(instancePath: string, value: string) => Promise<void>} onCheck
+ * @returns {Promise<Language[]>}
  */
-async function checkPath(reminder, path, value, onCheck) {
-  if (value == null) return
-  const currentSegment = path.at(0)
-
-  if (!currentSegment) {
-    // We've reached the end. Now the `onCheck` function can be called to check
-    // the actual value.
-    if (typeof value === 'string') {
-      await onCheck('/' + reminder.join('/'), value)
-    }
-  } else if (currentSegment.endsWith('[]')) {
-    // The value is supposed to be an array for which every element needs to be
-    // checked ...
-    const arrayName = currentSegment.split('[')[0]
-    const array = Reflect.get(value, arrayName)
-
-    if (Array.isArray(array)) {
-      // ... But only if it's really an array.
-      for (const [elementIndex, element] of array.entries() ?? []) {
-        await checkPath(
-          [...reminder, arrayName, String(elementIndex)],
-          path.slice(1),
-          element,
-          onCheck
-        )
-      }
-    }
-  } else {
-    // Otherwise it's something object-ish which we traverse recursively.
-    await checkPath(
-      [...reminder, currentSegment],
-      path.slice(1),
-      Reflect.get(value, currentSegment),
-      onCheck
-    )
+function getLanguages() {
+  const url = context.languageToolUrl
+  let languages = languageCache.get(url)
+  if (!languages) {
+    languages = fetchJson(new URL('/v2/languages', url), {
+      headers: { accept: 'application/json' },
+    })
+    languageCache.set(url, languages)
+    languages.catch(() => languageCache.delete(url))
   }
+  return languages
 }
 
 /**
- * Check the given string using the languagetool server.
+ * Returns the language code languagetool expects for the given document
+ * language, e.g. `en-US` for `en`.
  *
+ * @param {string} lang
+ * @param {Language[]} languages
+ */
+function findLanguage(lang, languages) {
+  const codeOf = (/** @type {Language} */ l) => l.longCode ?? l.code
+  const primary = bcp47.parse(lang)?.langtag?.language?.language?.toLowerCase()
+
+  const found =
+    languages.find((l) => codeOf(l).toLowerCase() === lang.toLowerCase()) ??
+    languages.find((l) => l.code === primary && codeOf(l) === l.code) ??
+    languages.find((l) => l.code === primary)
+  return found && codeOf(found)
+}
+
+/**
+ * The part of the text languagetool complains about.
+ *
+ * @param {Match} match
+ */
+function flaggedText({ context }) {
+  return context
+    ? context.text.slice(context.offset, context.offset + context.length)
+    : ''
+}
+
+/**
  * @param {string} str
  * @param {string} lng
- * @returns
+ * @returns {Promise<Match[]>}
  */
 async function checkString(str, lng) {
-  /**
-   * @typedef {object} Match
-   * @property {string} message
-   */
-
-  /**
-   * @typedef {object} Response
-   * @property {Match[]} matches
-   */
-
-  const res = await fetch(new URL('/v2/check', context.languageToolUrl), {
+  /** @type {{ matches: Match[] }} */
+  const json = await fetchJson(new URL('/v2/check', context.languageToolUrl), {
     method: 'POST',
     body: new URLSearchParams([
       ['language', lng],
       ['text', str],
     ]),
   })
+  return json.matches
+}
+
+/**
+ * @param {URL} url
+ * @param {RequestInit} init
+ */
+async function fetchJson(url, init) {
+  const res = await fetch(url, {
+    ...init,
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  })
   if (!res.ok) {
     throw new Error(
-      `request to languagetool at ${context.languageToolUrl} failed`
+      `request to languagetool at ${context.languageToolUrl} failed with status ${res.status}`
     )
   }
-
-  const json = /** @type {Response} */ (await res.json())
-  return json.matches
+  return res.json()
 }

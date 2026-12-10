@@ -122,6 +122,10 @@ You can start LanguageTool with Docker Compose from the repository root:
 docker compose -f dev/languagetool/compose.yml up -d
 ```
 
+Public LanguageTool instances limit the length of a single text (about 20,000 characters).
+Longer texts are rejected with HTTP 413 and are reported as `grammar check failed: …` for the affected path.
+A self-hosted server does not have this limit by default.
+
 [(back to top)](#bsi-csaf-validator-lib)
 
 ## How to use

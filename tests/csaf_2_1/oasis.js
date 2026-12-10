@@ -38,12 +38,15 @@ const skippedTests = new Set([
  *   `informative/6.3.24` perform real HTTP requests (see
  *   lib/informativeTests/shared/testURL.js); a real browser sandbox can't
  *   make arbitrary cross-origin requests without CORS.
+ * - `informative/6.3.16` needs a running languagetool server
+ *   (http://localhost:8010), which isn't started for the browser project.
  */
 const browserSkippedTests = new Set([
   'recommended/6.2.55',
   'informative/6.3.6',
   'informative/6.3.7',
   'informative/6.3.8',
+  'informative/6.3.16',
   'informative/6.3.24',
 ])
 
