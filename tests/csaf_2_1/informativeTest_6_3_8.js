@@ -215,6 +215,46 @@ describe('informativeTest_6_3_8', function () {
     ])
   })
 
+  for (const length of [5005, 8505, 15005, 75005]) {
+    it(`keeps findings aligned when a field has ${length} characters`, async function () {
+      // Emulates hunspell, which splits lines longer than 8190 characters
+      const emulated = async (/** @type {{ input: string }} */ { input }) => {
+        const out = ['Hunspell v1']
+        for (const line of input.split('\n')) {
+          for (let i = 0; i < line.length; i += 8190) {
+            for (const w of line.slice(i, i + 8190).split(' ')) {
+              if (/^\^?(Helo|wrold|teh|Baad)$/.test(w))
+                out.push(`# ${w.replace('^', '')} 0`)
+            }
+            out.push('')
+          }
+        }
+        return out.join('\n') + '\n'
+      }
+      const filler = 'fine '.repeat(Math.floor((length - 6) / 5))
+      const result = await informativeTest_6_3_8(
+        {
+          document: {
+            lang: 'en',
+            title: 'Helo',
+            notes: [{ text: `wrold ${filler}` }, { text: 'teh' }],
+            publisher: { name: 'Baad' },
+          },
+        },
+        { hunspell: emulated }
+      )
+      const byPath = Object.fromEntries(
+        result.infos.map((i) => [i.instancePath, i.message])
+      )
+      expect(byPath).to.deep.equal({
+        '/document/notes/0/text': 'there are spelling mistakes in: wrold',
+        '/document/notes/1/text': 'there are spelling mistakes in: teh',
+        '/document/publisher/name': 'there are spelling mistakes in: Baad',
+        '/document/title': 'there are spelling mistakes in: Helo',
+      })
+    })
+  }
+
   it('does not check categories other than csaf_base', async function () {
     /** @type {string[]} */
     const inputs = []

@@ -62,6 +62,7 @@ const TEXT_PATHS = [
 // Standard dictionaries do not know the name of the standard itself, which
 // also appears as part of the category value "csaf_base".
 const ALLOWED_WORDS = new Set(['CSAF', 'csaf'])
+const MAX_LINE_LENGTH = 4000
 const HUNSPELL_MISSPELLED_RE = /^[#&] (\S+)/
 
 /**
@@ -103,7 +104,16 @@ export async function informativeTest_6_3_8(
    */
   const collect = (instancePath, text) => {
     // Newlines would split a field into several hunspell input lines
-    const line = text.replace(/\s+/g, ' ').trim()
+    let line = text.replace(/\s+/g, ' ').trim()
+    // Hunspell's line buffer is about 8190 characters; longer lines would be
+    // processed as several lines and yield several output blocks. Split at
+    // word boundaries so every chunk stays one input line.
+    while (line.length > MAX_LINE_LENGTH) {
+      let cut = line.lastIndexOf(' ', MAX_LINE_LENGTH)
+      if (cut <= 0) cut = MAX_LINE_LENGTH
+      fields.push({ instancePath, text: line.slice(0, cut).trim() })
+      line = line.slice(cut).trim()
+    }
     if (line) fields.push({ instancePath, text: line })
   }
 
@@ -146,16 +156,16 @@ export async function informativeTest_6_3_8(
   let fieldIndex = 0
   /** @type {Set<string>} */
   let mistakes = new Set()
+  // Mistakes of all chunks of one field are reported together
+  /** @type {Map<string, Set<string>>} */
+  const byPath = new Map()
   for (const line of blocks) {
     if (line === '') {
       const field = fields[fieldIndex++]
       if (field && mistakes.size) {
-        ctx.infos.push({
-          instancePath: field.instancePath,
-          message: `there are spelling mistakes in: ${[...mistakes].join(
-            ', '
-          )}`,
-        })
+        const set = byPath.get(field.instancePath) ?? new Set()
+        mistakes.forEach((m) => set.add(m))
+        byPath.set(field.instancePath, set)
       }
       mistakes = new Set()
       continue
@@ -171,6 +181,13 @@ export async function informativeTest_6_3_8(
       return ctx
     }
     if (!ALLOWED_WORDS.has(match[1])) mistakes.add(match[1])
+  }
+
+  for (const [instancePath, set] of byPath) {
+    ctx.infos.push({
+      instancePath,
+      message: `there are spelling mistakes in: ${[...set].join(', ')}`,
+    })
   }
 
   return ctx
