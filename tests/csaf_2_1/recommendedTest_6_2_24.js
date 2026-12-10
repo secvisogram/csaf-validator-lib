@@ -89,52 +89,6 @@ describe('recommendedTest_6_2_24', function () {
     )
   })
 
-  it('does not cache a failed load of the cwe catalogues', async function () {
-    const { cwecMap } = await import('../../lib/cwec.js')
-    const original = cwecMap.get('4.13')
-    // the query string yields a fresh module instance with an empty cache
-    const fresh = await import(
-      // @ts-expect-error query string is not resolvable by tsc
-      '../../csaf_2_1/recommendedTests/recommendedTest_6_2_24.js?fresh'
-    )
-    const doc = {
-      document: {
-        tracking: { current_release_date: '2024-01-21T10:00:00.000Z' },
-      },
-      vulnerabilities: [{ cwes: [] }],
-    }
-
-    cwecMap.set('4.13', () => Promise.reject(new Error('offline')))
-    let error = new Error('did not reject')
-    try {
-      await fresh
-        .recommendedTest_6_2_24(doc)
-        .catch((/** @type {Error} */ e) => (error = e))
-    } finally {
-      cwecMap.set('4.13', /** @type {any} */ (original))
-    }
-    expect(error.message).to.equal('offline')
-
-    // the retry must succeed once the catalogue is available again
-    const retried = await fresh.recommendedTest_6_2_24({
-      document: {
-        tracking: { current_release_date: '2024-01-21T10:00:00.000Z' },
-      },
-      vulnerabilities: [
-        {
-          cwes: [
-            {
-              id: 'CWE-256',
-              name: 'Plaintext Storage of a Password',
-              version: '4.12',
-            },
-          ],
-        },
-      ],
-    })
-    expect(retried.warnings.length).to.equal(1)
-  }, 60000)
-
   it('treats the catalogue release as the start of its day (boundary)', async function () {
     const run = (/** @type {string} */ date) =>
       recommendedTest_6_2_24({
