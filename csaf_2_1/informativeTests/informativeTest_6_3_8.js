@@ -1,9 +1,7 @@
-import { Ajv } from 'ajv/dist/jtd.js'
+import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 import bcp47 from 'bcp47'
 import { walkPath } from '../../lib/walkPaths.js'
 import runHunspell from '../../hunspell/runHunspell.js'
-
-const ajv = new Ajv()
 
 const inputSchema = /** @type {const} */ ({
   additionalProperties: true,
