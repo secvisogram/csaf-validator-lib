@@ -166,9 +166,8 @@ for (const [group, t] of testMap) {
                     `no matching test found for group=${group}, ${testId}`
                   )
 
-                const doc = await testDataModules[
-                  `${testDataDir}${testSpec.name}`
-                ]()
+                const doc =
+                  await testDataModules[`${testDataDir}${testSpec.name}`]()
 
                 /** @type {TestResult} */
                 const primaryExecutionResult = await testToExecute(doc)

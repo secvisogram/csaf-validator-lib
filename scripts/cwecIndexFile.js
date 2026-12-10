@@ -17,8 +17,8 @@ export function addEntry(entries, entry) {
       a.date === b.date
         ? compareVersions(b.version, a.version)
         : a.date < b.date
-        ? 1
-        : -1
+          ? 1
+          : -1
   )
 }
 

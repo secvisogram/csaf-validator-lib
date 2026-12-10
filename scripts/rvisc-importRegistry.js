@@ -20,7 +20,7 @@ const json = JSON.parse(await readFile(REGISTRY_FILE, 'utf-8'))
 
 await writeFile(
   OUTPUT_FILE,
-  prettier.format(
+  await prettier.format(
     `// This file is generated from ${REGISTRY_FILE} by scripts/rvisc-importRegistry.js.
             // Do not edit by hand.\n\nconst rvisc = (${JSON.stringify(json)})\n
             export default rvisc\n\nexport const entries = rvisc.entries`,

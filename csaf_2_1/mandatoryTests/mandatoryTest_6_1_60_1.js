@@ -1,7 +1,7 @@
 import { walkPath } from '../../lib/walkPaths.js'
 import csafAjv from '../csafAjv.js'
 
-const X_EXTENSIONS_PATHS /** @type {string[]} */ = [
+const X_EXTENSIONS_PATHS = /** @type {string[]} */ [
   '/document/x_extensions[]',
   '/product_tree/branches[*]/product/x_extensions[]',
   '/product_tree/full_product_names[]/x_extensions[]',
