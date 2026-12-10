@@ -1,8 +1,6 @@
-import { Ajv } from 'ajv/dist/jtd.js'
+import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 import { compareZonedDateTimes } from '../dateHelper.js'
 import { Temporal } from 'temporal-polyfill'
-
-const ajv = new Ajv()
 
 const revisionHistorySchema = /** @type {const} */ ({
   additionalProperties: true,

@@ -26,6 +26,7 @@
       - [Module `csaf_2_1/full.js`](#module-csaf_2_1fulljs)
       - [Module `csaf_2_1/nonExternalRequestFree.js`](#module-csaf_2_1nonexternalrequestfreejs)
       - [Module `csaf_2_1/externalRequestFree.js`](#module-csaf_2_1externalrequestfreejs)
+      - [Module `csaf_2_1/validateStrict.js`](#module-csaf_2_1validatestrictjs)
     - [Module `validate.js`](#module-validatejs)
     - [Module `validateStrict.js`](#module-validatestrictjs)
     - [Module `strip.js`](#module-stripjs)
@@ -143,6 +144,9 @@ those resulting from user input) may result in a **code execution
 vulnerability**. Therefore, the check of the test function to determine whether
 it is benign **MUST be done before calling** it.
 To proceed this dangerous path, use the `validate` function.
+
+CSAF 2.1 has its own strict validator, `csaf_2_1/validateStrict.js`, with an
+allowlist made of the CSAF 2.1 tests only.
 
 [(back to top)](#bsi-csaf-validator-lib)
 
@@ -349,20 +353,13 @@ The following tests are not yet implemented and therefore missing:
 
 **Mandatory Tests**
 
-- Mandatory Test 6.1.27.13
-- Mandatory Test 6.1.50
+- Mandatory Test 6.1.60.2
+- Mandatory Test 6.1.60.3
 
 **Recommended Tests**
 
 - Recommended Test 6.2.20
-- Recommended Test 6.2.24
-- Recommended Test 6.2.31
 - Recommended Test 6.2.38
-- Recommended Test 6.2.39.1
-- Recommended Test 6.2.46
-- Recommended Test 6.2.50.1
-- Recommended Test 6.2.50.2
-- Recommended Test 6.2.50.3
 - Recommended Test 6.2.51
 - Recommended Test 6.2.54.1
 - Recommended Test 6.2.54.2
@@ -372,14 +369,7 @@ The following tests are not yet implemented and therefore missing:
 
 - Informative Test 6.3.13
 - Informative Test 6.3.16
-- Informative Test 6.3.17
-- Informative Test 6.3.19.1
-- Informative Test 6.3.19.2
-- Informative Test 6.3.19.3
-- Informative Test 6.3.19.4
-- Informative Test 6.3.19.5
 - Informative Test 6.3.21.2
-- Informative Test 6.3.25
 
 #### Module `csaf_2_1/schemaTests.js`
 
@@ -461,6 +451,7 @@ export const mandatoryTest_6_1_46: DocumentTest
 export const mandatoryTest_6_1_47: DocumentTest
 export const mandatoryTest_6_1_48: DocumentTest
 export const mandatoryTest_6_1_49: DocumentTest
+export const mandatoryTest_6_1_50: DocumentTest
 export const mandatoryTest_6_1_51: DocumentTest
 export const mandatoryTest_6_1_52: DocumentTest
 export const mandatoryTest_6_1_53: DocumentTest
@@ -518,18 +509,21 @@ export const recommendedTest_6_2_19: DocumentTest
 export const recommendedTest_6_2_21: DocumentTest
 export const recommendedTest_6_2_22: DocumentTest
 export const recommendedTest_6_2_23: DocumentTest
+export const recommendedTest_6_2_24: DocumentTest
 export const recommendedTest_6_2_25: DocumentTest
 export const recommendedTest_6_2_26: DocumentTest
 export const recommendedTest_6_2_27: DocumentTest
 export const recommendedTest_6_2_28: DocumentTest
 export const recommendedTest_6_2_29: DocumentTest
 export const recommendedTest_6_2_30: DocumentTest
+export const recommendedTest_6_2_31: DocumentTest
 export const recommendedTest_6_2_32: DocumentTest
 export const recommendedTest_6_2_33: DocumentTest
 export const recommendedTest_6_2_34: DocumentTest
 export const recommendedTest_6_2_35: DocumentTest
 export const recommendedTest_6_2_36: DocumentTest
 export const recommendedTest_6_2_37: DocumentTest
+export const recommendedTest_6_2_39_1: DocumentTest
 export const recommendedTest_6_2_39_2: DocumentTest
 export const recommendedTest_6_2_39_3: DocumentTest
 export const recommendedTest_6_2_39_4: DocumentTest
@@ -548,9 +542,13 @@ export const recommendedTest_6_2_42: DocumentTest
 export const recommendedTest_6_2_43: DocumentTest
 export const recommendedTest_6_2_44: DocumentTest
 export const recommendedTest_6_2_45: DocumentTest
+export const recommendedTest_6_2_46: DocumentTest
 export const recommendedTest_6_2_47: DocumentTest
 export const recommendedTest_6_2_48: DocumentTest
 export const recommendedTest_6_2_49: DocumentTest
+export const recommendedTest_6_2_50_1: DocumentTest
+export const recommendedTest_6_2_50_2: DocumentTest
+export const recommendedTest_6_2_50_3: DocumentTest
 export const recommendedTest_6_2_52: DocumentTest
 export const recommendedTest_6_2_53: DocumentTest
 export const recommendedTest_6_2_54_3: DocumentTest
@@ -581,7 +579,13 @@ export const informativeTest_6_3_11: DocumentTest
 export const informativeTest_6_3_12: DocumentTest
 export const informativeTest_6_3_14: DocumentTest
 export const informativeTest_6_3_15: DocumentTest
+export const informativeTest_6_3_17: DocumentTest
 export const informativeTest_6_3_18: DocumentTest
+export const informativeTest_6_3_19_1: DocumentTest
+export const informativeTest_6_3_19_2: DocumentTest
+export const informativeTest_6_3_19_3: DocumentTest
+export const informativeTest_6_3_19_4: DocumentTest
+export const informativeTest_6_3_19_5: DocumentTest
 export const informativeTest_6_3_20: DocumentTest
 export const informativeTest_6_3_21_1: DocumentTest
 export const informativeTest_6_3_21_3: DocumentTest
@@ -595,6 +599,7 @@ export const informativeTest_6_3_22: DocumentTest
 export const informativeTest_6_3_23_1: DocumentTest
 export const informativeTest_6_3_23_2: DocumentTest
 export const informativeTest_6_3_24: DocumentTest
+export const informativeTest_6_3_25: DocumentTest
 export const informativeTest_6_3_26_1: DocumentTest
 export const informativeTest_6_3_26_2: DocumentTest
 export const informativeTest_6_3_26_3: DocumentTest
@@ -630,6 +635,17 @@ This module exports the implemented tests in the `non-external-request-free` pre
 #### Module `csaf_2_1/externalRequestFree.js`
 
 This module exports the implemented tests in `full.js` except for the tests in the `non-external-request-free` preset defined in [CSAF 2.1 §6.4.3](https://github.com/oasis-tcs/csaf/blob/55bcf04835f4a08cd5ee0ae534106c5f1692d993/csaf_2.1/prose/share/csaf-v2.1-draft.md#643-additional-presets). It contains the tests implemented by this library only; see [Known Issues](#known-issues).
+
+[(back to top)](#bsi-csaf-validator-lib)
+
+#### Module `csaf_2_1/validateStrict.js`
+
+Same signature and behavior as [`validateStrict.js`](#module-validatestrictjs),
+but the allowlist consists of the exports of `csaf_2_1/schemaTests.js`,
+`csaf_2_1/mandatoryTests.js`, `csaf_2_1/recommendedTests.js` and
+`csaf_2_1/informativeTests.js`. Any test function that is not an export of
+these modules is rejected. Tests shared between CSAF 2.0 and 2.1 are accepted
+by both validators. See [Strict Mode](#strict-mode) for more details.
 
 [(back to top)](#bsi-csaf-validator-lib)
 

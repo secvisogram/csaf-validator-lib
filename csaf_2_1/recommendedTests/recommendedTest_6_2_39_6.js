@@ -1,11 +1,9 @@
-import { Ajv } from 'ajv/dist/jtd.js'
+import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 import {
   containsAtLeastOneNoteWithTitle,
   getTranslationInDocumentLang,
   isLangSpecifiedAndNotEnglish,
 } from '../../lib/shared/languageSpecificTranslation.js'
-
-const ajv = new Ajv()
 
 /*
   This is the jtd schema that needs to match the input document so that the
