@@ -11,7 +11,9 @@
 
 The informative test 6.3.16 needs a running languagetool server. To set one for development you can use `dev/languagetool/compose.yml`:
 
+```sh
 docker compose -f dev/languagetool/compose.yml up -d
+```
 
 ## Code Style
 

@@ -7,7 +7,7 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 import bcp47 from 'bcp47'
 import { walkPath } from '#lib/walkPaths.js'
-import { context } from '../../context.js'
+import { context } from '#lib/shared/context.js'
 
 const inputSchema = /** @type {const} */ ({
   additionalProperties: true,
@@ -87,7 +87,20 @@ export async function informativeTest_6_3_16(doc) {
     return ctx
   }
 
-  const languageToolLang = findLanguage(lang, await getLanguages())
+  /** @type {Language[]} */
+  let languages
+  try {
+    languages = await getLanguages()
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error)
+    ctx.infos.push({
+      instancePath: '/document/lang',
+      message: `languagetool is not available at ${context.languageToolUrl}: ${reason}`,
+    })
+    return ctx
+  }
+
+  const languageToolLang = findLanguage(lang, languages)
   if (!languageToolLang) {
     ctx.infos.push({
       instancePath: '/document/lang',

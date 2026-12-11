@@ -115,6 +115,16 @@ automatically recognize them.
 
 Informative test 6.3.16 requires a running LanguageTool server.
 The default URL in this library is `http://localhost:8010`.
+If the server is not reachable, the test reports an info at `/document/lang` instead of failing the validation.
+To use a different server, change the shared context before validating:
+
+```js
+import { context } from '@secvisogram/csaf-validator-lib/context.js'
+
+context.languageToolUrl = 'https://languagetool.example.com'
+```
+
+The URL is global: all validations in the same process use the same server.
 
 You can start LanguageTool with Docker Compose from the repository root:
 

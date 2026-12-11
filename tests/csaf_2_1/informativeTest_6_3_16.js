@@ -1,5 +1,5 @@
 import { informativeTest_6_3_16 } from '../../csaf_2_1/informativeTests.js'
-import { context } from '../../context.js'
+import { context } from '#lib/shared/context.js'
 
 describe('informativeTest_6_3_16', function () {
   it('only runs on relevant documents', async function () {
@@ -172,6 +172,30 @@ describe('informativeTest_6_3_16', function () {
       ])
     })
 
+    it('reports an unavailable languages endpoint without rejecting', async function () {
+      mockServer([])
+      globalThis.fetch = /** @type {typeof fetch} */ (
+        async () => new Response('', { status: 503 })
+      )
+      const result = await run('en')
+      expect(result.infos.map((i) => i.instancePath)).to.deep.eq([
+        '/document/lang',
+      ])
+      expect(result.infos[0].message).to.contain('not available')
+    })
+
+    it('reports a non-Error failure of the languages request', async function () {
+      mockServer([])
+      globalThis.fetch = /** @type {typeof fetch} */ (
+        async () => {
+          throw 'boom'
+        }
+      )
+      const result = await run('en')
+      expect(result.infos[0].message).to.contain('not available')
+      expect(result.infos[0].message).to.contain('boom')
+    })
+
     it('does not cache a failed languages request', async function () {
       mockServer([])
       const working = globalThis.fetch
@@ -180,13 +204,7 @@ describe('informativeTest_6_3_16', function () {
         async (input, init) =>
           fail ? new Response('', { status: 503 }) : working(input, init)
       )
-      let error
-      try {
-        await run('en')
-      } catch (e) {
-        error = e
-      }
-      expect(error).to.be.instanceOf(Error)
+      expect((await run('en')).infos[0].message).to.contain('not available')
       fail = false
       expect((await run('en')).infos.length).to.eq(1)
     })
