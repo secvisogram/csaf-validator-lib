@@ -150,7 +150,7 @@
   "devDependencies": {
     "@types/json-pointer": "^1.0.31",
     "@types/lodash": "^4.17.28",
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.12",
     "@types/prettier": "^2.7.3",
     "@types/semver": "^7.5.0",
     "@types/xml2js": "^0.4.11",
@@ -158,7 +158,7 @@
     "@vitest/coverage-v8": "^5.1.2",
     "oxlint": "^1.96.0",
     "peggy": "^5.1.0",
-    "playwright": "^1.62.1",
+    "playwright": "^1.66.0",
     "prettier": "^2.8.1",
     "typescript": "^7.0.2",
     "vite-plugin-wasm": "^3.6.0",
