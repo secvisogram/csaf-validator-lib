@@ -83,6 +83,9 @@ You can also include this library as a subtree in your repository.
 
 - For test 6.3.8 an installation of hunspell as well as all languages that
   you want to spell check is required.
+- For test 6.3.16 a running LanguageTool server is required.
+  See [Running LanguageTool for informative test 6.3.16](#running-languagetool-for-informative-test-6316) for more
+  information.
 
 ### Managing Hunspell languages
 
@@ -107,6 +110,31 @@ If you need additional languages they are most likely available in the
 repository of your distribution. If you have a custom dictionary
 copy them in the directory provided by the command above. Hunspell should
 automatically recognize them.
+
+### Running LanguageTool for informative test 6.3.16
+
+Informative test 6.3.16 requires a running LanguageTool server.
+The default URL in this library is `http://localhost:8010`.
+If the server is not reachable, the test reports an info at `/document/lang` instead of failing the validation.
+To use a different server, change the shared context before validating:
+
+```js
+import { context } from '@secvisogram/csaf-validator-lib/context.js'
+
+context.languageToolUrl = 'https://languagetool.example.com'
+```
+
+The URL is global: all validations in the same process use the same server.
+
+You can start LanguageTool with Docker Compose from the repository root:
+
+```sh
+docker compose -f dev/languagetool/compose.yml up -d
+```
+
+Public LanguageTool instances limit the length of a single text (about 20,000 characters).
+Longer texts are rejected with HTTP 413 and are reported as `grammar check failed: …` for the affected path.
+A self-hosted server does not have this limit by default.
 
 [(back to top)](#bsi-csaf-validator-lib)
 
@@ -368,7 +396,6 @@ The following tests are not yet implemented and therefore missing:
 **Informative Tests**
 
 - Informative Test 6.3.13
-- Informative Test 6.3.16
 - Informative Test 6.3.21.2
 
 #### Module `csaf_2_1/schemaTests.js`
@@ -579,6 +606,7 @@ export const informativeTest_6_3_11: DocumentTest
 export const informativeTest_6_3_12: DocumentTest
 export const informativeTest_6_3_14: DocumentTest
 export const informativeTest_6_3_15: DocumentTest
+export const informativeTest_6_3_16: DocumentTest
 export const informativeTest_6_3_17: DocumentTest
 export const informativeTest_6_3_18: DocumentTest
 export const informativeTest_6_3_19_1: DocumentTest

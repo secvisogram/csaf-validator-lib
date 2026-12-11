@@ -25,6 +25,14 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: ${{ matrix.node-version }}
+      - name: Start language tool
+        run: docker compose -f dev/languagetool/compose.yml up -d
+      - name: Wait for app start
+        uses: ifaxity/wait-on-action@v1
+        with:
+          delay: 1
+          timeout: 120000
+          resource: http://localhost:8010/v2/languages
       - run: npm ci
       - run: npm run lint
       - run: node scripts/runTest.js -f ./csaf/csaf_2.1/examples/csaf/bsi-2022-0001.json -t base -c 2.1

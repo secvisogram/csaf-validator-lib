@@ -88,6 +88,10 @@
       "types": "./build/strip.d.ts",
       "import": "./strip.js"
     },
+    "./context.js": {
+      "types": "./build/lib/shared/context.d.ts",
+      "import": "./lib/shared/context.js"
+    },
     "./validate.js": {
       "types": "./build/validate.d.ts",
       "import": "./validate.js"
