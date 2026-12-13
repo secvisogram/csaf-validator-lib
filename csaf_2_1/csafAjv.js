@@ -1,5 +1,5 @@
 import addFormats from 'ajv-formats'
-import { Ajv2020 } from 'ajv/dist/2020.js'
+import { Ajv2020, _ } from 'ajv/dist/2020.js'
 import cvss_v2_0 from '../schemas/cvss-v2.0.js'
 import cvss_v3_0 from '../schemas/cvss-v3.0.js'
 import cvss_v3_1 from '../schemas/cvss-v3.1.js'
@@ -13,12 +13,14 @@ import draft_07_schema from './csafAjv/draft-07-schema.js'
 import selectionList_2_0_0Schema from './csafAjv/SelectionList_2_0_0.schema.js'
 
 import { validateTimestamp } from './dateHelper.js'
+import addUniqueItemsPrecheck from '../lib/shared/uniqueItems.js'
 
 const csafAjv = new Ajv2020({
   strict: false,
   allErrors: true,
   multipleOfPrecision: 6,
 })
+addUniqueItemsPrecheck(csafAjv, _)
 addFormats.default(csafAjv)
 csafAjv.addMetaSchema(
   draft_07_schema,
