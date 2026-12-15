@@ -6,8 +6,10 @@ import {
   findSpdxException,
   findSpdxLicense,
 } from '#lib/license/allNonExistingLicenses.js'
-import { isLangEnglishOrUnspecified } from '../shared/langHelper.js'
-import { checkNoteWithTitleAndCategory } from '../../lib/shared/languageSpecificTranslation.js'
+import {
+  checkNoteWithTitleAndCategory,
+  isLangEnglishOrUnspecified,
+} from '../../lib/shared/languageSpecificTranslation.js'
 
 /*
   This is the jtd schema that needs to match the input document so that the

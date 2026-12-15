@@ -9,7 +9,7 @@ import { collectFromLicenseExpression } from '#lib/license/collectFromLicenseExp
 import {
   checkNoteWithTitleAndCategory,
   getTranslationInDocumentLang,
-  isLangSpecifiedAndNotEnglish,
+  isLangEnglishOrUnspecified,
 } from '../../lib/shared/languageSpecificTranslation.js'
 
 /*
@@ -166,7 +166,7 @@ export function recommendedTest_6_2_46(doc) {
   }
 
   const licenseToCheck = doc.document.license_expression
-  if (isLangSpecifiedAndNotEnglish(doc.document.lang)) {
+  if (!isLangEnglishOrUnspecified(doc.document.lang)) {
     const licenseInDocLang = getTranslationInDocumentLang(doc, 'license')
     if (!licenseInDocLang) {
       ctx.infos.push({
