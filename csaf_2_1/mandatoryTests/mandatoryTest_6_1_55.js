@@ -1,6 +1,11 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 import { parse } from '#lib/spdx/spdx.js'
-import { exceptions, licenses } from '@secvisogram/license-deprecation-list'
+import {
+  findAboutCodeException,
+  findAboutCodeLicense,
+  findSpdxException,
+  findSpdxLicense,
+} from '#lib/license/allNonExistingLicenses.js'
 import { isLangEnglishOrUnspecified } from '../shared/langHelper.js'
 import { checkNoteWithTitleAndCategory } from '../../lib/shared/languageSpecificTranslation.js'
 
@@ -44,99 +49,7 @@ const inputSchema = /** @type {const} */ ({
 
 const validateSchema = ajv.compile(inputSchema)
 
-const ABOUT_CODE_LICENSE_REF_PREFIX = 'LicenseRef-scancode-'
 const ABOUT_CODE_EXCEPTION_REF_PREFIX = 'AdditionRef-scancode-'
-
-const SPDX_EXCEPTION_KEYS = new Set(
-  [...exceptions.values()]
-    .filter(
-      (exception) =>
-        exception.source === 'spdx' &&
-        exception.is_exception &&
-        !exception.deprecated_since
-    )
-    .map((exception) => exception.license_key)
-)
-
-const ABOUT_CODE_EXCEPTION_KEYS = new Set(
-  [...exceptions.values()]
-    .filter(
-      (exception) =>
-        exception.source === 'aboutCode' &&
-        exception.is_exception &&
-        !exception.deprecated_since
-    )
-    .map((exception) => exception.license_key)
-)
-const ABOUT_CODE_LICENSE_KEYS = new Set(
-  [...licenses.values()]
-    .filter(
-      (license) =>
-        license.source === 'aboutCode' &&
-        !license.is_exception &&
-        !license.deprecated_since
-    )
-    .map((license) => license.license_key)
-)
-
-const SPDX_LICENSE_KEYS = new Set(
-  [...licenses.values()]
-    .filter(
-      (license) =>
-        license.source === 'spdx' &&
-        !license.is_exception &&
-        !license.deprecated_since
-    )
-    .map((license) => license.license_key)
-)
-
-/**
- * Check whether license identifiers are listed Aboutcode's "ScanCode LicenseDB"
- * @param {string} licenseRefToCheck
- * @return {boolean}
- */
-function isAboutCodeLicense(licenseRefToCheck) {
-  if (!licenseRefToCheck.startsWith(ABOUT_CODE_LICENSE_REF_PREFIX)) {
-    return false
-  } else {
-    const licenseKey = licenseRefToCheck.substring(
-      ABOUT_CODE_LICENSE_REF_PREFIX.length
-    )
-    return ABOUT_CODE_LICENSE_KEYS.has(licenseKey)
-  }
-}
-
-/**
- * Check whether license identifiers are listed in SPDX license list
- * @param {string} licenseToCheck
- * @return {boolean}
- */
-function isSpdxLicense(licenseToCheck) {
-  //  remove trailing unary "+" operator
-  return SPDX_LICENSE_KEYS.has(licenseToCheck.replace(/\+$/, ''))
-}
-
-/**
- * Check whether an exception identifier is listed in the SPDX exception list
- * @param {string} exceptionId
- * @return {boolean}
- */
-function isSpdxException(exceptionId) {
-  return SPDX_EXCEPTION_KEYS.has(exceptionId)
-}
-
-/**
- * Check whether an AdditionRef-scancode-* identifier is listed in AboutCode's
- * "ScanCode LicenseDB" exceptions
- * @param {string} additionRefToCheck - full identifier, e.g. "AdditionRef-scancode-autoconf-exception-2.0"
- * @return {boolean}
- */
-function isAboutCodeException(additionRefToCheck) {
-  const exceptionKey = additionRefToCheck.substring(
-    ABOUT_CODE_EXCEPTION_REF_PREFIX.length
-  )
-  return ABOUT_CODE_EXCEPTION_KEYS.has(exceptionKey)
-}
 
 /**
  * Recursively checks if a parsed license expression contains not listed licenses
@@ -153,14 +66,14 @@ function notListedLicenses(parsedExpression) {
     if (
       parsedExpression.value?.type === 'LICENSE_REF' &&
       parsedExpression.value.keyword === 'LicenseRef' &&
-      !isAboutCodeLicense('LicenseRef-' + parsedExpression.value.value)
+      !findAboutCodeLicense('LicenseRef-' + parsedExpression.value.value, false)
     ) {
       notListed.push('LicenseRef-' + parsedExpression.value.value)
     }
 
     if (
       parsedExpression.value?.type === 'LICENSE' &&
-      !isSpdxLicense(parsedExpression.value?.value)
+      !findSpdxLicense(parsedExpression.value.value, false)
     ) {
       notListed.push(parsedExpression.value.value)
     }
@@ -170,7 +83,7 @@ function notListedLicenses(parsedExpression) {
     if (withClause) {
       if (
         withClause.type === 'EXCEPTION' &&
-        !isSpdxException(withClause.value)
+        !findSpdxException(withClause.value, false)
       ) {
         // Plain exception id (e.g. "Classpath-exception-2.0") not in SPDX list
         notListed.push(withClause.value)
@@ -180,7 +93,7 @@ function notListedLicenses(parsedExpression) {
         // Only check AdditionRef-scancode-* identifiers against AboutCode
         if (
           fullAdditionRef.startsWith(ABOUT_CODE_EXCEPTION_REF_PREFIX) &&
-          !isAboutCodeException(fullAdditionRef)
+          !findAboutCodeException(fullAdditionRef, false)
         ) {
           // AdditionRef-scancode-* not listed in AboutCode's ScanCode LicenseDB
           notListed.push(fullAdditionRef)
@@ -193,16 +106,6 @@ function notListedLicenses(parsedExpression) {
   }
 
   return notListed
-}
-
-/**
- * Checks if a valid license expression string contains any not listed references.
- *
- * @param {import('#lib/spdx/spdx.js').ParseResult} parsedExpressionToCheck - The parsed license expression
- * @returns {Array<string>} all not listed licenses
- */
-function allNotListedLicensesInValidExpression(parsedExpressionToCheck) {
-  return notListedLicenses(parsedExpressionToCheck)
 }
 
 /**
@@ -220,7 +123,7 @@ export function getNotListedLicenses(licenseToCheck) {
   if (licenseToCheck) {
     try {
       const parseResult = parse(licenseToCheck)
-      return allNotListedLicensesInValidExpression(parseResult)
+      return notListedLicenses(parseResult)
     } catch (e) {
       return []
     }
