@@ -1,6 +1,11 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
-import { parse } from '#lib/spdx/spdx.js'
-import { exceptions, licenses } from '@secvisogram/license-deprecation-list'
+import {
+  findAboutCodeException,
+  findAboutCodeLicense,
+  findSpdxException,
+  findSpdxLicense,
+} from '#lib/license/allNonExistingLicenses.js'
+import { collectFromLicenseExpression } from '#lib/license/collectFromLicenseExpression.js'
 /** @typedef {import('@secvisogram/license-deprecation-list').LicenseEntry} LicenseEntry */
 
 /*
@@ -23,130 +28,58 @@ const inputSchema = /** @type {const} */ ({
   },
 })
 
-const ABOUT_CODE_LICENSE_REF_PREFIX = 'LicenseRef-scancode-'
-const ABOUT_CODE_EXCEPTION_REF_PREFIX = 'AdditionRef-scancode-'
-
 const validateSchema = ajv.compile(inputSchema)
 
 /**
- * Check whether license identifiers are listed as deprecated Aboutcode's "ScanCode LicenseDB"
- * @param {string} licenseRefToCheck
- * @return {LicenseEntry | undefined}
- */
-function isDeprecatedAboutCodeLicense(licenseRefToCheck) {
-  if (!licenseRefToCheck.startsWith(ABOUT_CODE_LICENSE_REF_PREFIX)) {
-    return undefined
-  } else {
-    const licenseKey = licenseRefToCheck.substring(
-      ABOUT_CODE_LICENSE_REF_PREFIX.length
-    )
-    const license = licenses.get(licenseKey)
-    return license?.is_deprecated && license?.source === 'aboutCode'
-      ? license
-      : undefined
-  }
-}
-
-/**
- * Check whether license identifiers are listed in SPDX deprecated license list.
- * @param {string} licenseToCheck
- * @return {LicenseEntry | undefined}
- */
-function isDeprecatedSpdxLicense(licenseToCheck) {
-  const license = licenses.get(licenseToCheck)
-  return license?.is_deprecated && license?.source === 'spdx'
-    ? license
-    : undefined
-}
-
-/**
- * Check whether an exception identifier is listed in the SPDX deprecated exception list
- * @param {string} exceptionId
- * @return {LicenseEntry | undefined}
- */
-function isDeprecatedSpdxException(exceptionId) {
-  const exception = exceptions.get(exceptionId)
-  return exception?.is_deprecated && exception?.source === 'spdx'
-    ? exception
-    : undefined
-}
-
-/**
- * Check whether an AdditionRef-scancode-* identifier is listed in AboutCode's
- * Deprecated "ScanCode LicenseDB" exceptions
- * @param {string} additionRefToCheck - full identifier, e.g. "AdditionRef-scancode-autoconf-exception-2.0"
- * @return {LicenseEntry | undefined}
- */
-function isDeprecatedAboutCodeException(additionRefToCheck) {
-  if (!additionRefToCheck.startsWith(ABOUT_CODE_EXCEPTION_REF_PREFIX)) {
-    return undefined
-  } else {
-    const exceptionKey = additionRefToCheck.substring(
-      ABOUT_CODE_EXCEPTION_REF_PREFIX.length
-    )
-    const exception = exceptions.get(exceptionKey)
-    return exception?.is_deprecated && exception?.source === 'aboutCode'
-      ? exception
-      : undefined
-  }
-}
-
-/**
- * Recursively checks if a parsed license expression contains Deprecated  licenses
- * or exceptions.
+ * Checks if a simple expression contains deprecated licenses or exceptions.
  *
- * @param {import('#lib/spdx/spdx.js').ParseResult} parsedExpression - The parsed license expression
+ * @param {import('#lib/license/collectFromLicenseExpression.js').SimpleExpression} simpleExpression
  * @returns {Array<LicenseEntry>} all deprecated licenses and exceptions found
  */
-function deprecatedLicenses(parsedExpression) {
+function deprecatedInSimpleExpression(simpleExpression) {
   /** @type {Array<LicenseEntry>} */
   const deprecatedLicense = []
-  if (parsedExpression.type === 'SIMPLE_EXPRESSION') {
-    // Check the license identifier (LicenseRef-* that is not in AboutCode)
-    if (
-      parsedExpression.value?.type === 'LICENSE_REF' &&
-      parsedExpression.value.keyword === 'LicenseRef'
-    ) {
-      const license = isDeprecatedAboutCodeLicense(
-        'LicenseRef-' + parsedExpression.value.value
-      )
-      if (license) {
-        deprecatedLicense.push(license)
-      }
+  if (
+    simpleExpression.value?.type === 'LICENSE_REF' &&
+    simpleExpression.value.keyword === 'LicenseRef'
+  ) {
+    const license = findAboutCodeLicense(
+      'LicenseRef-' + simpleExpression.value.value,
+      true
+    )
+    if (license?.is_deprecated) {
+      deprecatedLicense.push(license)
     }
+  }
 
-    if (parsedExpression.value?.type === 'LICENSE') {
-      const license = isDeprecatedSpdxLicense(parsedExpression.value?.value)
-      if (license) {
-        deprecatedLicense.push(license)
-      }
+  if (simpleExpression.value?.type === 'LICENSE') {
+    const license = findSpdxLicense(simpleExpression.value.value, true)
+    if (license?.is_deprecated) {
+      deprecatedLicense.push(license)
     }
+  }
 
-    // Check the WITH clause exception identifier.
-    const withClause = parsedExpression.with
-    if (withClause) {
-      if (withClause.type === 'EXCEPTION') {
-        const exception = isDeprecatedSpdxException(withClause.value)
-        if (exception) {
-          deprecatedLicense.push(exception)
-        }
-      } else if (withClause.type === 'ADDITION_REF') {
-        // Full identifier: e.g. "AdditionRef-scancode-autoconf-exception-2.0"
-        const fullAdditionRef = withClause.keyword + '-' + withClause.value
-        // isAboutCodeException handles the prefix check internally (line 115)
-        const exception = isDeprecatedAboutCodeException(fullAdditionRef)
-        if (exception) {
-          deprecatedLicense.push(exception)
-        }
+  // Check the WITH clause exception identifier.
+  const withClause = simpleExpression.with
+  if (withClause) {
+    if (withClause.type === 'EXCEPTION') {
+      const exception = findSpdxException(withClause.value, true)
+      if (exception?.is_deprecated) {
+        deprecatedLicense.push(exception)
+      }
+    } else if (withClause.type === 'ADDITION_REF') {
+      // Full identifier: e.g. "AdditionRef-scancode-autoconf-exception-2.0"
+      const fullAdditionRef = withClause.keyword + '-' + withClause.value
+      const exception = findAboutCodeException(fullAdditionRef, true)
+      if (exception?.is_deprecated) {
+        deprecatedLicense.push(exception)
       }
     }
-  } else {
-    deprecatedLicense.push(...deprecatedLicenses(parsedExpression.left))
-    deprecatedLicense.push(...deprecatedLicenses(parsedExpression.right))
   }
 
   return deprecatedLicense
 }
+
 /**
  * Check if the license_expression contains license identifiers or exceptions
  * that are deprecated in the SPDX license list or Aboutcode's "ScanCode LicenseDB"
@@ -157,18 +90,10 @@ function deprecatedLicenses(parsedExpression) {
  *                                empty array when the SPDX expression is not valid
  */
 export function allDeprecatedInLicenseString(licenseToCheck) {
-  // Validate ensures that no invalid SPDX licenses are present
-
-  if (licenseToCheck) {
-    try {
-      const parseResult = parse(licenseToCheck)
-      return deprecatedLicenses(parseResult)
-    } catch (e) {
-      return []
-    }
-  } else {
-    return []
-  }
+  return collectFromLicenseExpression(
+    licenseToCheck,
+    deprecatedInSimpleExpression
+  )
 }
 
 /**

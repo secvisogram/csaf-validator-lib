@@ -1,5 +1,5 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
-import { parse } from '#lib/spdx/spdx.js'
+import { collectFromLicenseExpression } from '#lib/license/collectFromLicenseExpression.js'
 import {
   findAboutCodeException,
   findAboutCodeLicense,
@@ -52,57 +52,51 @@ const validateSchema = ajv.compile(inputSchema)
 const ABOUT_CODE_EXCEPTION_REF_PREFIX = 'AdditionRef-scancode-'
 
 /**
- * Recursively checks if a parsed license expression contains not listed licenses
- * or exceptions.
+ * Checks if a simple expression contains not listed licenses or exceptions.
  *
- * @param {import('#lib/spdx/spdx.js').ParseResult} parsedExpression - The parsed license expression
+ * @param {import('#lib/license/collectFromLicenseExpression.js').SimpleExpression} simpleExpression
  * @returns {Array<string>} all not listed licenses and exceptions
  */
-function notListedLicenses(parsedExpression) {
+function notListedInSimpleExpression(simpleExpression) {
   /** @type {Array<string>} */
   const notListed = []
-  if (parsedExpression.type === 'SIMPLE_EXPRESSION') {
-    // Check the license identifier (LicenseRef-* that is not in AboutCode)
-    if (
-      parsedExpression.value?.type === 'LICENSE_REF' &&
-      parsedExpression.value.keyword === 'LicenseRef' &&
-      !findAboutCodeLicense('LicenseRef-' + parsedExpression.value.value, false)
-    ) {
-      notListed.push('LicenseRef-' + parsedExpression.value.value)
-    }
+  // Check the license identifier (LicenseRef-* that is not in AboutCode)
+  if (
+    simpleExpression.value?.type === 'LICENSE_REF' &&
+    simpleExpression.value.keyword === 'LicenseRef' &&
+    !findAboutCodeLicense('LicenseRef-' + simpleExpression.value.value, false)
+  ) {
+    notListed.push('LicenseRef-' + simpleExpression.value.value)
+  }
 
-    if (
-      parsedExpression.value?.type === 'LICENSE' &&
-      !findSpdxLicense(parsedExpression.value.value, false)
-    ) {
-      notListed.push(parsedExpression.value.value)
-    }
+  if (
+    simpleExpression.value?.type === 'LICENSE' &&
+    !findSpdxLicense(simpleExpression.value.value, false)
+  ) {
+    notListed.push(simpleExpression.value.value)
+  }
 
-    // Check the WITH clause exception identifier.
-    const withClause = parsedExpression.with
-    if (withClause) {
+  // Check the WITH clause exception identifier.
+  const withClause = simpleExpression.with
+  if (withClause) {
+    if (
+      withClause.type === 'EXCEPTION' &&
+      !findSpdxException(withClause.value, false)
+    ) {
+      // Plain exception id (e.g. "Classpath-exception-2.0") not in SPDX list
+      notListed.push(withClause.value)
+    } else if (withClause.type === 'ADDITION_REF') {
+      // Full identifier: e.g. "AdditionRef-scancode-autoconf-exception-2.0"
+      const fullAdditionRef = withClause.keyword + '-' + withClause.value
+      // Only check AdditionRef-scancode-* identifiers against AboutCode
       if (
-        withClause.type === 'EXCEPTION' &&
-        !findSpdxException(withClause.value, false)
+        fullAdditionRef.startsWith(ABOUT_CODE_EXCEPTION_REF_PREFIX) &&
+        !findAboutCodeException(fullAdditionRef, false)
       ) {
-        // Plain exception id (e.g. "Classpath-exception-2.0") not in SPDX list
-        notListed.push(withClause.value)
-      } else if (withClause.type === 'ADDITION_REF') {
-        // Full identifier: e.g. "AdditionRef-scancode-autoconf-exception-2.0"
-        const fullAdditionRef = withClause.keyword + '-' + withClause.value
-        // Only check AdditionRef-scancode-* identifiers against AboutCode
-        if (
-          fullAdditionRef.startsWith(ABOUT_CODE_EXCEPTION_REF_PREFIX) &&
-          !findAboutCodeException(fullAdditionRef, false)
-        ) {
-          // AdditionRef-scancode-* not listed in AboutCode's ScanCode LicenseDB
-          notListed.push(fullAdditionRef)
-        }
+        // AdditionRef-scancode-* not listed in AboutCode's ScanCode LicenseDB
+        notListed.push(fullAdditionRef)
       }
     }
-  } else {
-    notListed.push(...notListedLicenses(parsedExpression.left))
-    notListed.push(...notListedLicenses(parsedExpression.right))
   }
 
   return notListed
@@ -118,18 +112,10 @@ function notListedLicenses(parsedExpression) {
  *                          empty array when the SPDX expression in not a valid
  */
 export function getNotListedLicenses(licenseToCheck) {
-  // Validate ensures that no invalid SPDX licenses are present
-
-  if (licenseToCheck) {
-    try {
-      const parseResult = parse(licenseToCheck)
-      return notListedLicenses(parseResult)
-    } catch (e) {
-      return []
-    }
-  } else {
-    return []
-  }
+  return collectFromLicenseExpression(
+    licenseToCheck,
+    notListedInSimpleExpression
+  )
 }
 
 /**
