@@ -31,10 +31,6 @@ const validateSchema = ajv.compile(inputSchema)
  * @param {unknown} doc
  */
 export function recommendedTest_6_2_45(doc) {
-  /*
-        The `ctx` variable holds the state that is accumulated during the test run and is
-        finally returned by the function.
-       */
   const ctx = {
     warnings:
       /** @type {Array<{ instancePath: string; message: string }>} */ ([]),
