@@ -1,8 +1,6 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
-import {
-  checkLicenseNote,
-  collectNotListedLicenses,
-} from '#lib/license/notListedLicenses.js'
+import { collectNotListedLicenses } from '#lib/license/allNonExistingLicenses.js'
+import { checkLicenseNote } from '#lib/license/licenseNote.js'
 import {
   getTranslationInDocumentLang,
   isLangEnglishOrUnspecified,
@@ -61,6 +59,7 @@ export function getNotListedLicenses(licenseToCheck) {
   return collectNotListedLicenses(licenseToCheck, {
     allowDeprecated: true,
     flagUnknownAdditionRefs: true,
+    prefixLicenseRef: true,
   })
 }
 

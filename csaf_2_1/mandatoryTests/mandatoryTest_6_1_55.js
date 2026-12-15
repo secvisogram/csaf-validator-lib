@@ -1,9 +1,7 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
-import {
-  checkLicenseNote,
-  collectNotListedLicenses,
-} from '#lib/license/notListedLicenses.js'
-import { isLangEnglishOrUnspecified } from '../../lib/shared/languageSpecificTranslation.js'
+import { collectNotListedLicenses } from '#lib/license/allNonExistingLicenses.js'
+import { checkLicenseNote } from '#lib/license/licenseNote.js'
+import { isLangEnglishOrUnspecified } from '#lib/shared/languageSpecificTranslation.js'
 
 /*
   This is the jtd schema that needs to match the input document so that the
@@ -58,6 +56,7 @@ export function getNotListedLicenses(licenseToCheck) {
   return collectNotListedLicenses(licenseToCheck, {
     allowDeprecated: false,
     flagUnknownAdditionRefs: false,
+    prefixLicenseRef: true,
   })
 }
 
