@@ -65,23 +65,23 @@ const main = async (
     testName === 'mandatory'
       ? Object.values(await mandatoryTests())
       : testName === 'optional'
-      ? Object.values(await optionalTests())
-      : testName === 'recommended'
-      ? Object.values(await recommendedTests())
-      : testName === 'informative'
-      ? Object.values(await informativeTests())
-      : testName === 'schema'
-      ? Object.values(await schemaTests())
-      : testName === 'base'
-      ? Object.values(await schemaTests()).concat(
-          Object.values(await mandatoryTests())
-        )
-      : Object.values(await mandatoryTests())
-          .concat(Object.values(await optionalTests()))
-          .concat(Object.values(await recommendedTests()))
-          .concat(Object.values(await informativeTests()))
-          .concat(Object.values(await schemaTests()))
-          .filter((t) => t.name === testName)
+        ? Object.values(await optionalTests())
+        : testName === 'recommended'
+          ? Object.values(await recommendedTests())
+          : testName === 'informative'
+            ? Object.values(await informativeTests())
+            : testName === 'schema'
+              ? Object.values(await schemaTests())
+              : testName === 'base'
+                ? Object.values(await schemaTests()).concat(
+                    Object.values(await mandatoryTests())
+                  )
+                : Object.values(await mandatoryTests())
+                    .concat(Object.values(await optionalTests()))
+                    .concat(Object.values(await recommendedTests()))
+                    .concat(Object.values(await informativeTests()))
+                    .concat(Object.values(await schemaTests()))
+                    .filter((t) => t.name === testName)
 
   if (!matchingTests.length)
     throw new Error(`No test matching "${testName}" found`)

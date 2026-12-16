@@ -90,9 +90,8 @@ describe('oasis', function () {
                       `no matching test found for group=${group}, ${testId}`
                     )
 
-                  const doc = await testDataModules[
-                    `${testDataDir}${testSpec.name}`
-                  ]()
+                  const doc =
+                    await testDataModules[`${testDataDir}${testSpec.name}`]()
 
                   const result = await test(doc)
 

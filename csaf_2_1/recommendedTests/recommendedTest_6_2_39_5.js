@@ -1,6 +1,6 @@
 import { walkPath } from '../../lib/walkPaths.js'
 
-const X_EXTENSIONS_PATHS /** @type {string[]} */ = [
+const X_EXTENSIONS_PATHS = /** @type {string[]} */ [
   '/document/x_extensions[]',
   '/x_extensions[]',
 ]

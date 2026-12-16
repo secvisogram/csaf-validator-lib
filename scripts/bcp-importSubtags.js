@@ -53,7 +53,7 @@ const subtags = await new Promise((resolve) => {
 
 await writeFile(
   OUTPUT_FILE,
-  prettier.format(
+  await prettier.format(
     `export default /** @type {const} */ (${JSON.stringify({ subtags })})`,
     {
       ...(await prettier.resolveConfig(OUTPUT_FILE)),

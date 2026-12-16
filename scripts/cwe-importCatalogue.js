@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { writeFile, readFile } from 'node:fs/promises'
+import { readFile, writeFile } from 'node:fs/promises'
 import prettier from 'prettier'
 import xml2js from 'xml2js'
 import { cwecIndex } from '../lib/cwecIndex.js'
@@ -76,7 +76,7 @@ const json = {
 
 await writeFile(
   OUTPUT_FILE,
-  prettier.format(`export default (${JSON.stringify(json)})`, {
+  await prettier.format(`export default (${JSON.stringify(json)})`, {
     ...(await prettier.resolveConfig(OUTPUT_FILE)),
     filepath: OUTPUT_FILE,
   })

@@ -128,7 +128,7 @@ export async function informativeTest_6_3_16(doc) {
   const queue = [...pathsByText.keys()]
   await Promise.all(
     Array.from({ length: CONCURRENCY }, async () => {
-      for (let text; (text = queue.shift()) !== undefined; ) {
+      for (let text; (text = queue.shift()) !== undefined;) {
         try {
           const message = (await checkString(text, languageToolLang))
             .map((m) => `"${flaggedText(m)}": ${m.message}`)
