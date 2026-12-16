@@ -175,6 +175,17 @@ describe('recommendedTest_6_2_46', function () {
     expect(warnings.map((w) => w.instancePath)).to.eql(['/document/notes'])
   })
 
+  it('does not warn when a non-English document has only listed licenses', function () {
+    const result = recommendedTest_6_2_46({
+      document: {
+        lang: 'de',
+        license_expression: 'MIT',
+      },
+    })
+    expect(result.warnings).to.eql([])
+    expect(result.infos).to.eql([])
+  })
+
   it('accepts exactly one note with title and category', function () {
     expect(
       recommendedTest_6_2_46({

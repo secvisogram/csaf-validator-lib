@@ -1,7 +1,7 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 import translations from '../../lib/language_specific_translation/translations.js'
 import bcp47 from 'bcp47'
-import { isLangEnglishOrUnspecified } from '../shared/langHelper.js'
+import { isLangEnglishOrUnspecified } from '../../lib/shared/languageSpecificTranslation.js'
 
 const inputSchema = /** @type {const} */ ({
   additionalProperties: true,
