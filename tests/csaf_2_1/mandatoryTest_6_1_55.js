@@ -2,7 +2,7 @@ import {
   getNotListedLicenses,
   mandatoryTest_6_1_55,
 } from '../../csaf_2_1/mandatoryTests/mandatoryTest_6_1_55.js'
-import { describe, it, expect } from 'vitest'
+import { describe, expect, it } from 'vitest'
 
 describe('mandatoryTest_6_1_55', function () {
   it('only runs on relevant documents', function () {
@@ -71,6 +71,31 @@ describe('mandatoryTest_6_1_55', function () {
           ...baseDoc,
           notes: [{ category: 'legal_disclaimer', title: 'License' }],
         },
+      })
+      expect(result.isValid).to.be.true
+    })
+
+    it('checks documents with English language', function () {
+      const result = mandatoryTest_6_1_55({
+        document: { ...baseDoc, lang: 'en' },
+      })
+      expect(result.isValid).to.be.false
+      expect(result.errors.map((e) => e.instancePath)).to.eql([
+        '/document/notes',
+      ])
+    })
+
+    it('skips documents with a non-English language', function () {
+      const result = mandatoryTest_6_1_55({
+        document: { ...baseDoc, lang: 'de' },
+      })
+      expect(result.isValid).to.be.true
+      expect(result.errors).to.eql([])
+    })
+
+    it('does not report a missing note when all licenses are listed', function () {
+      const result = mandatoryTest_6_1_55({
+        document: { license_expression: 'MIT' },
       })
       expect(result.isValid).to.be.true
     })

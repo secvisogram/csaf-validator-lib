@@ -2,7 +2,7 @@ import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 import {
   containsOneNoteWithTitleAndCategory,
   getTranslationInDocumentLang,
-  isLangSpecifiedAndNotEnglish,
+  isLangEnglishOrUnspecified,
 } from '../../lib/shared/languageSpecificTranslation.js'
 
 /*
@@ -73,7 +73,7 @@ export function recommendedTest_6_2_39_2(doc) {
     return ctx
   }
 
-  if (isLangSpecifiedAndNotEnglish(doc.document.lang)) {
+  if (!isLangEnglishOrUnspecified(doc.document.lang)) {
     const withdrawalInDocLang = getTranslationInDocumentLang(
       doc,
       'reasoning_for_withdrawal'
