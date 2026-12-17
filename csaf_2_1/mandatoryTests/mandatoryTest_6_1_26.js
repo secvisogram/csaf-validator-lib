@@ -41,7 +41,7 @@ const allowedCategoryValues = [
 // visual underscore stand-in) that fall outside \p{Dash}, \p{Pc}, and \p{Cf}, or (in the case of the combining low
 // line and combining double low line) their general category \p{Mn} would also match unrelated characters.
 const SEPARATOR_PATTERN =
-  /[\p{Dash}\p{Pc}\p{Cf}\u02D7\u02CD\u0332\u0333\u034F\u2017\u2043\u2053\u2581\u23AF\u23B5\u23BA\u23BB\u23BC\u23BD\u23E4\u2500\u2501\u254C\u254D\u2574\u2576\u2578\u257A\u2796\u29FF\u{1BC03}\u{1BC08}\u{1BC0D}\u{1BC11}\u{1BC12}\u{1BC13}\u{1BC86}\u{1BC96}\u{1BC97}\u{1BC99}\s]+/gu
+  /[\p{Dash}\p{Pc}\p{Cf}\p{White_Space}\u02D7\u02CD\u0332\u0333\u034F\u2017\u2043\u2053\u2581\u23AF\u23B5\u23BA\u23BB\u23BC\u23BD\u23E4\u2500\u2501\u254C\u254D\u2574\u2576\u2578\u257A\u2796\u29FF\u{1BC03}\u{1BC08}\u{1BC0D}\u{1BC11}\u{1BC12}\u{1BC13}\u{1BC86}\u{1BC96}\u{1BC97}\u{1BC99}]+/gu
 
 export const normalize = (/** @type {string} */ value) =>
   value.replace(SEPARATOR_PATTERN, '').toLowerCase()
