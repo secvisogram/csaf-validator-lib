@@ -16,6 +16,32 @@ describe('mandatoryTest_6_1_26', function () {
       }).isValid
     ).toBe(false)
   })
+  it('removes all Unicode White_Space characters including U+0085', function () {
+    const whiteSpace = [
+      '\u0009',
+      '\u000A',
+      '\u000D',
+      '\u0020',
+      '\u0085',
+      '\u00A0',
+      '\u1680',
+      '\u2000',
+      '\u200A',
+      '\u2028',
+      '\u2029',
+      '\u202F',
+      '\u205F',
+      '\u3000',
+    ]
+    for (const char of whiteSpace) {
+      expect(normalize(`a${char}b`)).toBe('ab')
+      expect(
+        mandatoryTest_6_1_26({
+          document: { category: `Security${char}Advisory` },
+        }).isValid
+      ).toBe(false)
+    }
+  })
   it('check all separators defined in the spec ', function () {
     const emDash = '\u2014'
     const enDash = '\u2013'
