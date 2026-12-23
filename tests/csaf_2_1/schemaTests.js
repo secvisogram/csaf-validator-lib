@@ -1,4 +1,5 @@
 import { csaf_2_1, csaf_2_1_strict } from '../../csaf_2_1/schemaTests.js'
+import { CSAF_VERSION } from '../../csaf_2_1/schemaVersion.js'
 
 const minimalValidDocument = {
   $schema: 'https://docs.oasis-open.org/csaf/csaf/v2.1/schema/csaf.json',
@@ -30,6 +31,12 @@ const minimalValidDocument = {
     },
   },
 }
+
+describe('CSAF_VERSION', function () {
+  it('is a short commit hash', function () {
+    expect(CSAF_VERSION).to.match(/^[0-9a-f]{7,}$/)
+  })
+})
 
 describe('csaf_2_1_strict', function () {
   it('validates a basic document', function () {

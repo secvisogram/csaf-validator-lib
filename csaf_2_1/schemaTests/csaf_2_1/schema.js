@@ -1,4 +1,5 @@
-// https://docs.oasis-open.org/csaf/csaf/v2.1/schema/meta.json" from 06.05.2026 - branch editor-revision-2026-04-29
+// CSAF 2.1 JSON schema (https://docs.oasis-open.org/csaf/csaf/v2.1/schema/csaf.json),
+// updated 2026-12-23, see CSAF_VERSION in ../../schemaVersion.js
 export default {
   $schema: 'https://docs.oasis-open.org/csaf/csaf/v2.1/schema/meta.json',
   $id: 'https://docs.oasis-open.org/csaf/csaf/v2.1/schema/csaf.json',
