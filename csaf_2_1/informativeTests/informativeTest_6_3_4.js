@@ -1,4 +1,5 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
+import { informativeMessages } from '../messages/informativeMessages.js'
 
 const inputSchema = /** @type {const} */ ({
   additionalProperties: true,
@@ -39,7 +40,7 @@ export function informativeTest_6_3_4(doc) {
     if (!vulnerability?.cwes?.length) {
       ctx.infos.push({
         instancePath: `/vulnerabilities/${vulnerabilityIndex}`,
-        message: 'missing cwe',
+        message: informativeMessages['6.3.4'].missingCwe,
       })
     }
   })

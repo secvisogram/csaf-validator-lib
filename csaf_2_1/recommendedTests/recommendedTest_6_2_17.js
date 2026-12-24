@@ -1,5 +1,7 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 
+import { recommendedMessages } from '../messages/recommendedMessages.js'
+
 const inputSchema = /** @type {const} */ ({
   additionalProperties: true,
   properties: {
@@ -51,7 +53,7 @@ export function recommendedTest_6_2_17(doc) {
       if (normalizedText.match(/^CVE-[0-9]{4}-[0-9]{4,}$/)) {
         ctx.warnings.push({
           instancePath: `/vulnerabilities/${vulnerabilityIndex}/ids/${idIndex}/text`,
-          message: `\`${id.text}\` looks like a CVE ID; use the \`cve\` property instead of \`ids\``,
+          message: recommendedMessages['6.2.17'].looksLikeACve(id.text),
         })
       }
     })

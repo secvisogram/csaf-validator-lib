@@ -1,4 +1,5 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
+import { informativeMessages } from '../messages/informativeMessages.js'
 import testURL from '#lib/informativeTests/shared/testURL.js'
 import * as openpgp from 'openpgp'
 
@@ -119,7 +120,7 @@ export async function informativeTest_6_3_24(doc) {
   if (userIDEmails.length === 0) {
     ctx.infos.push({
       instancePath: INSTANCE_PATH,
-      message: 'no email given in the user ID of the OpenPGP key retrieved',
+      message: informativeMessages['6.3.24'].noEmailInUserId,
     })
     return ctx
   }
@@ -132,9 +133,10 @@ export async function informativeTest_6_3_24(doc) {
   if (!matches) {
     ctx.infos.push({
       instancePath: INSTANCE_PATH,
-      message:
-        `email \`${userIDEmails[0]}\` provided in the user ID of the OpenPGP key retrieved ` +
-        `does not match email \`${email}\` given in the CSAF document`,
+      message: informativeMessages['6.3.24'].emailMismatch(
+        userIDEmails[0],
+        email
+      ),
     })
   }
 

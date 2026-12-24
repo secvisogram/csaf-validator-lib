@@ -1,5 +1,7 @@
 import { walkPath } from '../../lib/walkPaths.js'
 
+import { recommendedMessages } from '../messages/recommendedMessages.js'
+
 const X_EXTENSIONS_PATHS = /** @type {string[]} */ [
   '/document/x_extensions[]',
   '/product_tree/branches[*]/product/x_extensions[]',
@@ -33,7 +35,7 @@ export async function recommendedTest_6_2_54_3(doc) {
       if (critical) {
         ctx.warnings.push({
           instancePath: `${instancePath}/critical`,
-          message: 'the extension must not be critical',
+          message: recommendedMessages['6.2.54.3'].theExtensionMustNot,
         })
       }
     })

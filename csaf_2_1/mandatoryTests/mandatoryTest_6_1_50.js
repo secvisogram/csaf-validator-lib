@@ -6,6 +6,7 @@ import {
 } from '../shared/productVersionRangeHelper/versRangesOverlap.js'
 import { initVls, isValidVls } from '../shared/productVersionRangeHelper/vls.js'
 import { isVersFormat } from '../shared/productVersionRangeHelper/productVersionRange.js'
+import { mandatoryMessages } from '../messages/mandatoryMessages.js'
 
 const branchSchema = /** @type {const} */ ({
   additionalProperties: true,
@@ -88,7 +89,9 @@ export async function mandatoryTest_6_1_50(doc) {
           : isValidVls(name)
         if (!isValid) {
           errors.push({
-            message: `The product version range '${branch.name}' is neither a valid vers nor a valid vls.`,
+            message: mandatoryMessages['6.1.50'].invalidVersionRange(
+              branch.name
+            ),
             instancePath: `${branchPath}/name`,
           })
         }

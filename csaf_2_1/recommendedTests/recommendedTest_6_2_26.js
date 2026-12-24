@@ -1,6 +1,7 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 import { cwecMap } from '../../lib/cwec.js'
 
+import { recommendedMessages } from '../messages/recommendedMessages.js'
 /*
   This is the jtd schema that needs to match the input document so that the
   test is activated. If this schema doesn't match it normally means that the input
@@ -69,7 +70,10 @@ export async function recommendedTest_6_2_26(doc) {
             if (entry?.usage === 'Allowed-with-Review') {
               context.warnings.push({
                 instancePath: `/vulnerabilities/${i}/cwes/${j}`,
-                message: `Weakness '${cwe.id}' has usage 'Allowed-with-Review' in version ${cwe.version}, which requires a thorough review.`,
+                message: recommendedMessages['6.2.26'].weaknessHasUsageAllowed(
+                  cwe.id,
+                  cwe.version
+                ),
               })
             }
           }

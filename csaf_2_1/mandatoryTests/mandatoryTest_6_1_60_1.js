@@ -1,5 +1,6 @@
 import { walkPath } from '../../lib/walkPaths.js'
 import csafAjv from '../csafAjv.js'
+import { mandatoryMessages } from '../messages/mandatoryMessages.js'
 
 const X_EXTENSIONS_PATHS = /** @type {string[]} */ [
   '/document/x_extensions[]',
@@ -38,7 +39,9 @@ export async function mandatoryTest_6_1_60_1(doc) {
         ajvErrors.forEach((err) => {
           ctx.errors.push({
             instancePath: `${instancePath}${err.instancePath}`,
-            message: err.message ?? 'invalid extension content',
+            message:
+              err.message ??
+              mandatoryMessages['6.1.60.1'].invalidExtensionContent,
           })
         })
       }

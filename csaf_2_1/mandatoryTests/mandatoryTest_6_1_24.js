@@ -1,4 +1,5 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
+import { mandatoryMessages } from '../messages/mandatoryMessages.js'
 
 const actionSchema = /** @type {const} */ ({
   additionalProperties: true,
@@ -98,7 +99,7 @@ export function mandatoryTest_6_1_24(doc) {
       if (duplicateKey) {
         isValid = false
         errors.push({
-          message: `The list of actions contains an item which has duplicate entries in \`${duplicateKey}\``,
+          message: mandatoryMessages['6.1.24'].duplicateKeys(duplicateKey),
           instancePath: `/document/involvement/actions/${actionIndex}`,
         })
       }
@@ -107,7 +108,7 @@ export function mandatoryTest_6_1_24(doc) {
       if (uniqueObjects.has(sanitizedAction)) {
         isValid = false
         errors.push({
-          message: `The list of actions contains two items with the same content when ignoring their \`action_id\``,
+          message: mandatoryMessages['6.1.24'].duplicateContent,
           instancePath: `/document/involvement/actions/${actionIndex}`,
         })
       }

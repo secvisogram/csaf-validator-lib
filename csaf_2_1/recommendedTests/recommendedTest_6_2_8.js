@@ -1,3 +1,4 @@
+import { recommendedMessages } from '../messages/recommendedMessages.js'
 import checkForUnsafeHashAlgorithms from './shared/checkForUnsafeHashAlgorithms.js'
 
 /**
@@ -5,5 +6,9 @@ import checkForUnsafeHashAlgorithms from './shared/checkForUnsafeHashAlgorithms.
  * @param {unknown} doc
  */
 export function recommendedTest_6_2_8(doc) {
-  return checkForUnsafeHashAlgorithms(doc, 'md5')
+  return checkForUnsafeHashAlgorithms(
+    doc,
+    'md5',
+    recommendedMessages['6.2.8'].onlyHashAlgorithm
+  )
 }

@@ -1,4 +1,5 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
+import { informativeMessages } from '../messages/informativeMessages.js'
 
 /*
   This is the jtd schema that needs to match the input document so that the
@@ -55,7 +56,7 @@ export function informativeTest_6_3_26_4(doc) {
     if (seen.has(item.name)) {
       ctx.infos.push({
         instancePath: `/document/involvement/entities/${index}/name`,
-        message: `the name "${item.name}" is already used for another entity`,
+        message: informativeMessages['6.3.26.4'].entityNameUsed(item.name),
       })
     }
     seen.add(item.name)

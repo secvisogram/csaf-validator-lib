@@ -1,4 +1,5 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
+import { mandatoryMessages } from '../messages/mandatoryMessages.js'
 import { collectProductIdsFromFullProductPath } from './shared/docProductUtils.js'
 
 /*
@@ -464,7 +465,7 @@ export function mandatoryTest_6_1_27_13(doc) {
         ctx.isValid = false
         ctx.errors.push({
           instancePath,
-          message: `No corresponding version of product "${id}" is listed as affected (known_affected) in the same vulnerability`,
+          message: mandatoryMessages['6.1.27.13'].noCorrespondingAffected(id),
         })
       }
     })

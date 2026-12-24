@@ -1,5 +1,6 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 
+import { recommendedMessages } from '../messages/recommendedMessages.js'
 /*
   This is the jtd schema that needs to match the input document so that the
   test is activated. If this schema doesn't match it normally means that the input
@@ -57,7 +58,9 @@ export function recommendedTest_6_2_39_12(doc) {
     if (vulnerability.threats === undefined) {
       context.warnings.push({
         instancePath: `/vulnerabilities/${vulnIndex}/threats`,
-        message: `for document category "${docCategoryCsafVulnerabilityReport}" the vulnerability should have a "threats" element`,
+        message: recommendedMessages['6.2.39.12'].forDocumentCategoryThe(
+          docCategoryCsafVulnerabilityReport
+        ),
       })
     }
   })

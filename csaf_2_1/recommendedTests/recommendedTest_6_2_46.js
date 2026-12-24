@@ -6,6 +6,7 @@ import {
   isLangEnglishOrUnspecified,
 } from '#lib/shared/languageSpecificTranslation.js'
 
+import { recommendedMessages } from '../messages/recommendedMessages.js'
 /*
   This is the jtd schema that needs to match the input document so that the
   test is activated. If this schema doesn't match it normally means that the input
@@ -91,18 +92,16 @@ export function recommendedTest_6_2_46(doc) {
     if (!licenseInDocLang) {
       ctx.infos.push({
         instancePath: '/document/notes',
-        message:
-          'no language specific translation for "license" has been recorded',
+        message: recommendedMessages['6.2.46'].noLanguageSpecificTranslation,
       })
       return ctx
     }
 
     const notListedLicenses = getNotListedLicenses(licenseToCheck)
     if (notListedLicenses.length > 0) {
-      const notListedMessage =
-        `The license_expression contains the following license identifiers that ` +
-        `are not listed in AboutCode or SPDX license list: ` +
-        `"${notListedLicenses.join(', ')}". `
+      const notListedMessage = recommendedMessages['6.2.46'].notListedLicenses(
+        notListedLicenses.join(', ')
+      )
       ctx.warnings.push(
         ...checkLicenseNote(
           doc.document.notes ?? [],

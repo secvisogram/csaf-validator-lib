@@ -1,4 +1,5 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
+import { informativeMessages } from '../messages/informativeMessages.js'
 
 /**
  * @typedef {object} MetricContent
@@ -64,7 +65,8 @@ export function informativeTest_6_3_18(doc) {
       if (metric?.content?.qualitative_severity_rating) {
         ctx.infos.push({
           instancePath: `/vulnerabilities/${vulnerabilityIndex}/metrics/${metricIndex}/content/qualitative_severity_rating`,
-          message: 'qualitative_severity_rating object is present',
+          message:
+            informativeMessages['6.3.18'].qualitativeSeverityRatingPresent,
         })
       }
     })

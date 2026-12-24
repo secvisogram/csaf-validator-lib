@@ -3,6 +3,8 @@ import translations from '../../lib/language_specific_translation/translations.j
 import bcp47 from 'bcp47'
 import { isLangEnglishOrUnspecified } from '../../lib/shared/languageSpecificTranslation.js'
 
+import { recommendedMessages } from '../messages/recommendedMessages.js'
+
 const inputSchema = /** @type {const} */ ({
   additionalProperties: true,
   properties: {
@@ -83,8 +85,7 @@ export function recommendedTest_6_2_40(doc) {
           if (!containsNoteGroupIdOrProductId(note)) {
             context.warnings.push({
               instancePath: `/document/notes/${noteIndex}`,
-              message:
-                'The given note item describes a product. Therefore, it must include one of the elements "group_id" or "product_id"',
+              message: recommendedMessages['6.2.40'].theGivenNoteItem,
             })
           }
         }
@@ -101,7 +102,7 @@ export function recommendedTest_6_2_40(doc) {
           context.infos.push({
             instancePath: `/document/notes/${noteIndex}`,
             message:
-              'no language specific translation for "product description" has been recorded',
+              recommendedMessages['6.2.40'].noLanguageSpecificTranslation,
           })
           return context
         }
@@ -109,8 +110,7 @@ export function recommendedTest_6_2_40(doc) {
           if (!containsNoteGroupIdOrProductId(note)) {
             context.warnings.push({
               instancePath: `/document/notes/${noteIndex}`,
-              message:
-                'The given note item describes a product. Therefore, it must include one of the elements "group_id" or "product_id"',
+              message: recommendedMessages['6.2.40'].theGivenNoteItem,
             })
           }
         }

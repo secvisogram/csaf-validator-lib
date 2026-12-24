@@ -1,4 +1,5 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
+import { mandatoryMessages } from '../messages/mandatoryMessages.js'
 
 /*
   This is the jtd schema that needs to match the input document so that the
@@ -61,7 +62,9 @@ export function mandatoryTest_6_1_64_13(doc) {
       ctx.isValid = false
       ctx.errors.push({
         instancePath: `/document/involvement/actions/${index}`,
-        message: `action of category ${action.category} must have referenced_action_ids`,
+        message: mandatoryMessages['6.1.64.13'].missingReferencedActionIds(
+          action.category
+        ),
       })
     }
   })

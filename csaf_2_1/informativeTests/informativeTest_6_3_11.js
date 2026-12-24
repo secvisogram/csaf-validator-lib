@@ -1,4 +1,5 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
+import { informativeMessages } from '../messages/informativeMessages.js'
 
 const inputSchema = /** @type {const} */ ({
   additionalProperties: true,
@@ -52,7 +53,7 @@ export async function informativeTest_6_3_11(doc) {
       ) {
         ctx.infos.push({
           instancePath: `${path}/${branchIndex}/name`,
-          message: `version \`${branch.name}\` starts with \`v\`/\`V\` before the version number; omit the prefix`,
+          message: informativeMessages['6.3.11'].versionPrefix(branch.name),
         })
       }
       if (Array.isArray(branch.branches)) {

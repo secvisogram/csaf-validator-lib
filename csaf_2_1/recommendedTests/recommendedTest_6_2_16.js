@@ -1,5 +1,7 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 
+import { recommendedMessages } from '../messages/recommendedMessages.js'
+
 const inputSchema = /** @type {const} */ ({
   additionalProperties: true,
   optionalProperties: {
@@ -78,7 +80,8 @@ export function recommendedTest_6_2_16(doc) {
       if (!fullProductName.product_identification_helper) {
         ctx.warnings.push({
           instancePath: `/product_tree/full_product_names/${fullProductNameIndex}`,
-          message: 'missing product identification helper',
+          message:
+            recommendedMessages['6.2.16'].missingProductIdentificationHelper,
         })
       }
     }
@@ -97,7 +100,8 @@ export function recommendedTest_6_2_16(doc) {
       if (branch.product && !branch.product.product_identification_helper) {
         ctx.warnings.push({
           instancePath: `${path}/${branchIndex}/product`,
-          message: 'missing product identification helper',
+          message:
+            recommendedMessages['6.2.16'].missingProductIdentificationHelper,
         })
       }
       if (Array.isArray(branch.branches)) {
@@ -126,7 +130,8 @@ export function recommendedTest_6_2_16(doc) {
     ) {
       ctx.warnings.push({
         instancePath: `/product_tree/product_paths/${productPathIndex}/full_product_name`,
-        message: 'missing product identification helper',
+        message:
+          recommendedMessages['6.2.16'].missingProductIdentificationHelper,
       })
     }
   })

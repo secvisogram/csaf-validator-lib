@@ -1,4 +1,5 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
+import { mandatoryMessages } from '../messages/mandatoryMessages.js'
 
 /*
   This is the jtd schema that needs to match the input document so that the
@@ -75,7 +76,7 @@ export function mandatoryTest_6_1_64_7(doc) {
         ctx.isValid = false
         ctx.errors.push({
           instancePath: `/document/involvement/actions/${actionIndex}/${propertyName}/${refIndex}`,
-          message: `the entity_group_id '${ref}' is not defined in the list of entity groups`,
+          message: mandatoryMessages['6.1.64.7'].entityGroupNotDefined(ref),
         })
       })
     }

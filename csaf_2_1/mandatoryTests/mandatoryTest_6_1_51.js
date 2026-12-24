@@ -1,5 +1,6 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 import { compareZonedDateTimes } from '../dateHelper.js'
+import { mandatoryMessages } from '../messages/mandatoryMessages.js'
 
 /*
   This is the jtd schema that needs to match the input document so that the
@@ -106,7 +107,7 @@ export function mandatoryTest_6_1_51(doc) {
         ctx.isValid = false
         ctx.errors.push({
           instancePath: `/vulnerabilities/${vulnerabilityIndex}/metrics/${metricIdx}/content/epss/timestamp`,
-          message: `the status is ${status}, but the EPSS "timestamp" is newer than the newest revision history date`,
+          message: mandatoryMessages['6.1.51'].epssTimestampNewer(status),
         })
       }
     })

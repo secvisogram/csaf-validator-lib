@@ -1,6 +1,8 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 import { deepEqual } from './shared/deepEqual.js'
 
+import { recommendedMessages } from '../messages/recommendedMessages.js'
+
 const productIdentificationHelperSchema = /** @type {const} */ ({
   additionalProperties: true,
   optionalProperties: {
@@ -183,7 +185,10 @@ function checkHelper(helper, instancePath, seen, seenObjects, warnings) {
     if (firstPath !== undefined) {
       warnings.push({
         instancePath: `${instancePath}/cpe`,
-        message: `cpe "${helper.cpe}" is already used at "${firstPath}".`,
+        message: recommendedMessages['6.2.32'].cpeIsAlreadyUsed(
+          helper.cpe,
+          firstPath
+        ),
       })
     } else {
       seen.set(key, `${instancePath}/cpe`)
@@ -206,7 +211,11 @@ function checkHelper(helper, instancePath, seen, seenObjects, warnings) {
         if (firstPath !== undefined) {
           warnings.push({
             instancePath: `${instancePath}/${category}/${index}`,
-            message: `The value "${value}" in "${category}" is already used at "${firstPath}".`,
+            message: recommendedMessages['6.2.32'].theValueInIs(
+              value,
+              category,
+              firstPath
+            ),
           })
         } else {
           seen.set(key, `${instancePath}/${category}/${index}`)
@@ -235,7 +244,11 @@ function checkHelper(helper, instancePath, seen, seenObjects, warnings) {
         if (match !== undefined) {
           warnings.push({
             instancePath: currentPath,
-            message: `The value in "${category}" at index ${index} is already used at "${match.instancePath}".`,
+            message: recommendedMessages['6.2.32'].theValueInAt(
+              category,
+              index,
+              match.instancePath
+            ),
           })
         } else {
           seenList.push({ obj, instancePath: currentPath })

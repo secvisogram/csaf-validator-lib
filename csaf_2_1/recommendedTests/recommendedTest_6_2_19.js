@@ -4,6 +4,8 @@ import * as cvss2 from '../../lib/shared/cvss2.js'
 import * as cvss3 from '../../lib/shared/cvss3.js'
 import * as cvss4 from '../../lib/shared/cvss4.js'
 
+import { recommendedMessages } from '../messages/recommendedMessages.js'
+
 const cvssSchema = /** @type {const} */ ({
   additionalProperties: true,
   optionalProperties: {
@@ -108,7 +110,10 @@ export function recommendedTest_6_2_19(doc) {
               ) {
                 ctx.warnings.push({
                   instancePath: `/vulnerabilities/${vulnerabilityIndex}/metrics/${metricIndex}/${cvssType}`,
-                  message: `environmental score should be 0 since "${productID}" is listed as fixed`,
+                  message:
+                    recommendedMessages['6.2.19'].environmentalScoreShouldBe(
+                      productID
+                    ),
                 })
               }
             })

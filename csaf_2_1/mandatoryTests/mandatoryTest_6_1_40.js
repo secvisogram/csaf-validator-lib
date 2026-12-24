@@ -5,6 +5,7 @@ import {
   NO_SHARING_ALLOWED,
   PUBLIC,
 } from '../sharingGroup.js'
+import { mandatoryMessages } from '../messages/mandatoryMessages.js'
 
 /*
   This is the jtd schema that needs to match the input document so that the
@@ -63,7 +64,7 @@ export function mandatoryTest_6_1_40(doc) {
     ctx.isValid = false
     ctx.errors.push({
       instancePath: '/document/distribution/sharing_group/name',
-      message: `the sharing group id is not the Max UUID but the sharing group name is "${PUBLIC}"`,
+      message: mandatoryMessages['6.1.40'].notMaxUuid(PUBLIC),
     })
   } else if (
     sharingGroupName === NO_SHARING_ALLOWED &&
@@ -72,7 +73,7 @@ export function mandatoryTest_6_1_40(doc) {
     ctx.isValid = false
     ctx.errors.push({
       instancePath: '/document/distribution/sharing_group/name',
-      message: `the sharing group id is not the Nil UUID but the sharing group name is "${NO_SHARING_ALLOWED}"`,
+      message: mandatoryMessages['6.1.40'].notNilUuid(NO_SHARING_ALLOWED),
     })
   }
 

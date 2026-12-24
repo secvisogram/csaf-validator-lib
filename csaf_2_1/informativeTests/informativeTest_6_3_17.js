@@ -1,4 +1,5 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
+import { informativeMessages } from '../messages/informativeMessages.js'
 import { allNonExistingLicenses } from '#lib/license/allNonExistingLicenses.js'
 
 const inputSchema = /** @type {const} */ ({
@@ -35,9 +36,7 @@ export function informativeTest_6_3_17(doc) {
     (licenseKey) => {
       ctx.infos.push({
         instancePath: '/document/license_expression',
-        message:
-          `License identifier ${licenseKey} is not listed in ` +
-          `the SPDX license list or Aboutcode's ScanCode LicenseDB`,
+        message: informativeMessages['6.3.17'].licenseNotListed(licenseKey),
       })
     }
   )

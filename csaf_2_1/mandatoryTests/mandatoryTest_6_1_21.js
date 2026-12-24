@@ -1,5 +1,6 @@
 import { compareZonedDateTimes } from '../../lib/shared/dateHelper.js'
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
+import { mandatoryMessages } from '../messages/mandatoryMessages.js'
 import semver from 'semver'
 import * as docUtils from '../../lib/mandatoryTests/shared/docUtils.js'
 
@@ -151,7 +152,7 @@ function checkMajorVersions(entries, isSemver, ctx) {
         const expected = isSemver ? '`0.y.z` or `1.0.0`' : '`0` or `1`'
         addError(
           ctx,
-          `revision history does not start with a version of ${expected} when sorted by date (was \`${entry.number}\`)`
+          mandatoryMessages['6.1.21'].wrongStart(expected, entry.number)
         )
         addMissingRange(1, major, { beforeFirst: true, to: entry.date })
       }
@@ -198,12 +199,12 @@ function checkMajorVersions(entries, isSemver, ctx) {
     reported.add(version)
     addError(
       ctx,
-      `missing revision history item with number \`${version}\` ${messageEnding}`
+      mandatoryMessages['6.1.21'].missingItem(version, messageEnding)
     )
   }
 
   if (omitted) {
-    addError(ctx, 'further major versions are missing in the revision history')
+    addError(ctx, mandatoryMessages['6.1.21'].furtherMajorsMissing)
   }
   return reported
 }
@@ -261,13 +262,20 @@ function checkMinorAndPatchVersions(revisionHistory, alreadyReported, ctx) {
       known.add(version)
       addError(
         ctx,
-        `missing revision history item with number \`${version}\` between \`${previous.date}\` and \`${current.date}\``
+        mandatoryMessages['6.1.21'].missingItemBetween(
+          version,
+          previous.date,
+          current.date
+        )
       )
     }
     if (truncated) {
       addError(
         ctx,
-        `further revision history items are missing between \`${previous.date}\` and \`${current.date}\``
+        mandatoryMessages['6.1.21'].furtherItemsMissing(
+          previous.date,
+          current.date
+        )
       )
     }
     previous = current

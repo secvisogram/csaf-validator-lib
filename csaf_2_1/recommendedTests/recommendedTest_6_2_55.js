@@ -2,6 +2,8 @@ import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 import testURL from '#lib/informativeTests/shared/testURL.js'
 import * as openpgp from 'openpgp'
 
+import { recommendedMessages } from '../messages/recommendedMessages.js'
+
 const INSTANCE_PATH = '/document/publisher/contact/public_openpgp_key_url'
 
 const inputSchema = /** @type {const} */ ({
@@ -98,7 +100,7 @@ export async function recommendedTest_6_2_55(doc) {
   if (!contentType.includes('application/pgp-keys')) {
     ctx.warnings.push({
       instancePath: INSTANCE_PATH,
-      message: 'Content-Type does not match `application/pgp-keys`',
+      message: recommendedMessages['6.2.55'].contentTypeDoesNot,
     })
   }
 
@@ -111,7 +113,7 @@ export async function recommendedTest_6_2_55(doc) {
   } catch (e) {
     ctx.warnings.push({
       instancePath: INSTANCE_PATH,
-      message: 'Content retrieved is not ASCII-armored',
+      message: recommendedMessages['6.2.55'].contentRetrievedIsNot,
     })
     return ctx
   }
@@ -119,7 +121,7 @@ export async function recommendedTest_6_2_55(doc) {
   if (await isExpired(publicKey)) {
     ctx.warnings.push({
       instancePath: INSTANCE_PATH,
-      message: 'OpenPGP key retrieved is expired',
+      message: recommendedMessages['6.2.55'].openpgpKeyRetrievedIs,
     })
   } else {
     // Only checked when not already expired: an expired key always fails
@@ -136,7 +138,7 @@ export async function recommendedTest_6_2_55(doc) {
       ) {
         ctx.warnings.push({
           instancePath: INSTANCE_PATH,
-          message: 'OpenPGP retrieved is not usable for encryption',
+          message: recommendedMessages['6.2.55'].openpgpRetrievedIsNot,
         })
       }
     }

@@ -4,6 +4,8 @@ import {
   isUnregisteredNamespace,
 } from '../shared/ssvcNamespaces.js'
 
+import { recommendedMessages } from '../messages/recommendedMessages.js'
+
 const inputSchema = /** @type {const} */ ({
   additionalProperties: true,
   properties: {
@@ -87,12 +89,16 @@ export function recommendedTest_6_2_35(doc) {
         const instancePath = `/vulnerabilities/${vulnerabilityIndex}/metrics/${metricIndex}/content/ssvc_v2/selections/${selectionIndex}/namespace`
         if (isSpecialPurposeSsvcNamespace(selection.namespace)) {
           context.warnings.push({
-            message: `The namespace "${selection.namespace}" is reserved for special purpose (documentation/testing) and must not be used in production`,
+            message: recommendedMessages['6.2.35'].theNamespaceIsReserved(
+              selection.namespace
+            ),
             instancePath,
           })
         } else if (isUnregisteredNamespace(selection.namespace)) {
           context.warnings.push({
-            message: `The namespace "${selection.namespace}" is an unregistered namespace`,
+            message: recommendedMessages['6.2.35'].theNamespaceIsAn(
+              selection.namespace
+            ),
             instancePath,
           })
         }

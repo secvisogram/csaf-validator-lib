@@ -1,5 +1,7 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 
+import { recommendedMessages } from '../messages/recommendedMessages.js'
+
 const inputSchema = /** @type {const} */ ({
   additionalProperties: true,
 
@@ -66,7 +68,7 @@ export function recommendedTest_6_2_3(doc) {
         const hasMatchingMetric = productIdsWithMetric.has(productID)
         if (!hasMatchingMetric) {
           context.warnings.push({
-            message: 'missing metric',
+            message: recommendedMessages['6.2.3'].missingMetric,
             instancePath: `/vulnerabilities/${vulnerabilityIndex}/product_status/${listID}/${productIDIndex}`,
           })
         }

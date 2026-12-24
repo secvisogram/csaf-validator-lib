@@ -1,4 +1,5 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
+import { mandatoryMessages } from '../messages/mandatoryMessages.js'
 import { walkPath } from '../../lib/walkPaths.js'
 import { validateTimestamp } from '../dateHelper.js'
 
@@ -155,8 +156,8 @@ export async function mandatoryTest_6_1_37(doc) {
         instancePath: path,
         message:
           result.error === 'INVALID_FORMAT'
-            ? `invalid date format`
-            : `invalid date`,
+            ? mandatoryMessages['6.1.37'].invalidDateFormat
+            : mandatoryMessages['6.1.37'].invalidDate,
       })
       ctx.isValid = false
     }

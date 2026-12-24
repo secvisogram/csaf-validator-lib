@@ -1,4 +1,5 @@
-﻿import { jtdAjv as ajv } from '#lib/jtdAjv.js'
+import { mandatoryMessages } from '../messages/mandatoryMessages.js'
+import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 
 /*
   This is the jtd schema that needs to match the input document so that the
@@ -101,9 +102,10 @@ export function mandatoryTest_6_1_64_4(doc) {
       const entityWord = both.length > 1 ? 'entities' : 'entity'
       ctx.errors.push({
         instancePath: `/document/involvement/actions/${index}`,
-        message: `the action contains ${both.join(
-          ', '
-        )} as acting and receiving ${entityWord}`,
+        message: mandatoryMessages['6.1.64.4'].actingAndReceiving(
+          both.join(', '),
+          entityWord
+        ),
       })
     }
   })

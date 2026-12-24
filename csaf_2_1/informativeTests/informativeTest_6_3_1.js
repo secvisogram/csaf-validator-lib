@@ -1,4 +1,5 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
+import { informativeMessages } from '../messages/informativeMessages.js'
 
 /**
  * @typedef {object} MetricContent
@@ -119,7 +120,7 @@ export function informativeTest_6_3_1(doc) {
         const metricIndex = metricIndexByProduct.get(product)
         ctx.infos.push({
           instancePath: `/vulnerabilities/${vulnerabilityIndex}/metrics/${metricIndex}`,
-          message: `use of cvss v2 as the only scoring system for product ${product}`,
+          message: informativeMessages['6.3.1'].cvssV2Only(product),
         })
       }
     })

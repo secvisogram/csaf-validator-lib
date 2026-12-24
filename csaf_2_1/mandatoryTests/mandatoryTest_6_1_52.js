@@ -1,5 +1,6 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 import { compareZonedDateTimes } from '../../lib/shared/dateHelper.js'
+import { mandatoryMessages } from '../messages/mandatoryMessages.js'
 
 /*
   This is the jtd schema that needs to match the input document so that the
@@ -98,7 +99,7 @@ export function mandatoryTest_6_1_52(doc) {
         ctx.isValid = false
         ctx.errors.push({
           instancePath: `/vulnerabilities/${vulnerabilityIndex}/first_known_exploitation_dates/${exploitIdx}/date`,
-          message: `the status is ${status}, but the "date" of the First Known Exploitation Dates is newer than the newest revision history date`,
+          message: mandatoryMessages['6.1.52'].dateNewer(status),
         })
       }
       if (
@@ -111,7 +112,7 @@ export function mandatoryTest_6_1_52(doc) {
         ctx.isValid = false
         ctx.errors.push({
           instancePath: `/vulnerabilities/${vulnerabilityIndex}/first_known_exploitation_dates/${exploitIdx}/exploitation_date`,
-          message: `the status is ${status}, but the "exploitation_date" of the First Known Exploitation Dates is newer than the newest revision history date`,
+          message: mandatoryMessages['6.1.52'].exploitationDateNewer(status),
         })
       }
     })

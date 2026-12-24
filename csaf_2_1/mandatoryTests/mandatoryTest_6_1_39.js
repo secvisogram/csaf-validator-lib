@@ -1,4 +1,5 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
+import { mandatoryMessages } from '../messages/mandatoryMessages.js'
 import { MAX_UUID, NIL_UUID } from '../sharingGroup.js'
 
 /*
@@ -81,7 +82,7 @@ export function mandatoryTest_6_1_39(doc) {
     ctx.isValid = false
     ctx.errors.push({
       instancePath: '/document/distribution/sharing_group/id',
-      message: `the sharing group is present for the TLP:CLEAR document but it differs from the Max UUID`,
+      message: mandatoryMessages['6.1.39'].clearNotMaxUuid,
     })
   }
 

@@ -1,4 +1,5 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
+import { mandatoryMessages } from '../messages/mandatoryMessages.js'
 
 const branchSchema = /** @type {const} */ ({
   additionalProperties: true,
@@ -84,7 +85,7 @@ function checkBranch(branch, basePath, categoriesInPath, errors) {
     if (categoriesInPath.includes(category)) {
       errors.push({
         instancePath: `${basePath}/category`,
-        message: `Branch category "${category}" appears more than once along the path.`,
+        message: mandatoryMessages['6.1.57'].duplicateCategory(category),
       })
     }
   }

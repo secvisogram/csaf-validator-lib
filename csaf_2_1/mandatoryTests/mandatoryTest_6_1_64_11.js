@@ -1,4 +1,5 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
+import { mandatoryMessages } from '../messages/mandatoryMessages.js'
 
 /*
   This is the jtd schema that needs to match the input document so that the
@@ -69,7 +70,9 @@ export function mandatoryTest_6_1_64_11(doc) {
       ctx.isValid = false
       ctx.errors.push({
         instancePath: `/document/involvement/actions/${index}`,
-        message: `action ${action.action_id} is part of a circular reference`,
+        message: mandatoryMessages['6.1.64.11'].circularReference(
+          action.action_id
+        ),
       })
     }
   })

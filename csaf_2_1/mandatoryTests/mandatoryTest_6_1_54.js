@@ -1,5 +1,6 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 import { parse } from '#lib/spdx/spdx.js'
+import { mandatoryMessages } from '../messages/mandatoryMessages.js'
 
 /*
   This is the jtd schema that needs to match the input document so that the
@@ -53,7 +54,10 @@ export function mandatoryTest_6_1_54(doc) {
       ctx.isValid = false
       ctx.errors.push({
         instancePath: '/document/license_expression',
-        message: `invalid license expression "${licenseToCheck}": ${e.message}`,
+        message: mandatoryMessages['6.1.54'].invalidLicenseExpression(
+          licenseToCheck,
+          e.message
+        ),
       })
       return ctx
     } else {
@@ -74,7 +78,9 @@ export function mandatoryTest_6_1_54(doc) {
           ctx.isValid = false
           ctx.errors.push({
             instancePath: '/document/license_expression',
-            message: `misspelled license ref keyword: "${value.keyword}"`,
+            message: mandatoryMessages['6.1.54'].misspelledLicenseRefKeyword(
+              value.keyword
+            ),
           })
         }
 
@@ -82,7 +88,9 @@ export function mandatoryTest_6_1_54(doc) {
           ctx.isValid = false
           ctx.errors.push({
             instancePath: '/document/license_expression',
-            message: `license expression contains document-ref: "${value.prefix.value}"`,
+            message: mandatoryMessages['6.1.54'].documentRef(
+              value.prefix.value
+            ),
           })
         }
       }
@@ -92,7 +100,9 @@ export function mandatoryTest_6_1_54(doc) {
           ctx.isValid = false
           ctx.errors.push({
             instancePath: '/document/license_expression',
-            message: `misspelled addition ref keyword: "${withClause.keyword}"`,
+            message: mandatoryMessages['6.1.54'].misspelledAdditionRefKeyword(
+              withClause.keyword
+            ),
           })
         }
 
@@ -100,7 +110,9 @@ export function mandatoryTest_6_1_54(doc) {
           ctx.isValid = false
           ctx.errors.push({
             instancePath: '/document/license_expression',
-            message: `license expression contains document-ref: "${withClause.prefix.value}"`,
+            message: mandatoryMessages['6.1.54'].documentRef(
+              withClause.prefix.value
+            ),
           })
         }
       }

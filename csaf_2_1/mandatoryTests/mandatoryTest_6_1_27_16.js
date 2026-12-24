@@ -1,4 +1,5 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
+import { mandatoryMessages } from '../messages/mandatoryMessages.js'
 
 /*
   This is the jtd schema that needs to match the input document so that the
@@ -59,7 +60,7 @@ export function mandatoryTest_6_1_27_16(doc) {
     ctx.isValid = false
     ctx.errors.push({
       instancePath: `/document/tracking/revision_history`,
-      message: 'needs at least two entries for the specified document category',
+      message: mandatoryMessages['6.1.27.16'].needsTwoEntries,
     })
   }
 

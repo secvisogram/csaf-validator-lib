@@ -1,5 +1,6 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 
+import { recommendedMessages } from '../messages/recommendedMessages.js'
 /**
  * @typedef {'workaround'
  *  | 'mitigation'
@@ -177,7 +178,9 @@ export function recommendedTest_6_2_27(doc) {
             if (Array.isArray(statusList) && statusList.includes(productId)) {
               ctx.warnings.push({
                 instancePath: `/vulnerabilities/${vulnerabilityIndex}/remediations/${remediationIndex}`,
-                message: `discouraged combination of product status ${s} and remediation category ${category} for product id "${productId}"`,
+                message: recommendedMessages[
+                  '6.2.27'
+                ].discouragedCombinationOfProduct(s, category, productId),
               })
             }
           })

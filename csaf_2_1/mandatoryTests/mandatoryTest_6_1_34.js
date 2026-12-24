@@ -1,4 +1,5 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
+import { mandatoryMessages } from '../messages/mandatoryMessages.js'
 
 /*
   The maximum allowed nesting level of branches.
@@ -67,7 +68,7 @@ export function mandatoryTest_6_1_34(doc) {
       ctx.isValid = false
       ctx.errors.push({
         instancePath: prefix,
-        message: `branch structure nesting exceeds ${MAX_DEPTH} branches (it is ${count} levels deep)`,
+        message: mandatoryMessages['6.1.34'].nestingTooDeep(MAX_DEPTH, count),
       })
       return
     }

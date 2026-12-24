@@ -1,4 +1,5 @@
 import { walkPath } from '../../lib/walkPaths.js'
+import { mandatoryMessages } from '../messages/mandatoryMessages.js'
 import { collectProductIdsFromFullProductPath } from './shared/docProductUtils.js'
 
 /**
@@ -57,7 +58,7 @@ export async function mandatoryTest_6_1_1(doc) {
         ctx.isValid = false
         ctx.errors.push({
           instancePath,
-          message: `definition of product id \`${value}\` missing`,
+          message: mandatoryMessages['6.1.1'].missingDefinition(value),
         })
       }
     })

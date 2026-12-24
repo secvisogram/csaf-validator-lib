@@ -1,5 +1,6 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 import { compareZonedDateTimes } from '../dateHelper.js'
+import { mandatoryMessages } from '../messages/mandatoryMessages.js'
 
 /*
   This is the jtd schema that needs to match the input document so that the
@@ -118,9 +119,9 @@ export function mandatoryTest_6_1_49(doc) {
               ctx.isValid = false
               ctx.errors.push({
                 instancePath: `/vulnerabilities/${vulnerabilityIndex}/metrics/${metricIndex}/content/ssvc_v2/timestamp`,
-                message:
-                  `The document is in status ${doc.document.tracking.status} but the SSVC timestamp is newer ` +
-                  `than the date of newest item in the revision_history`,
+                message: mandatoryMessages['6.1.49'].timestampNewer(
+                  doc.document.tracking.status
+                ),
               })
             }
           }

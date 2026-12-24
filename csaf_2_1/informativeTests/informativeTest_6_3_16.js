@@ -8,6 +8,7 @@ import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 import bcp47 from 'bcp47'
 import { walkPath } from '#lib/walkPaths.js'
 import { context } from '#lib/shared/context.js'
+import { informativeMessages } from '../messages/informativeMessages.js'
 
 const inputSchema = /** @type {const} */ ({
   additionalProperties: true,
@@ -95,7 +96,10 @@ export async function informativeTest_6_3_16(doc) {
     const reason = error instanceof Error ? error.message : String(error)
     ctx.infos.push({
       instancePath: '/document/lang',
-      message: `languagetool is not available at ${context.languageToolUrl}: ${reason}`,
+      message: informativeMessages['6.3.16'].languageToolNotAvailable(
+        context.languageToolUrl,
+        reason
+      ),
     })
     return ctx
   }
@@ -104,7 +108,7 @@ export async function informativeTest_6_3_16(doc) {
   if (!languageToolLang) {
     ctx.infos.push({
       instancePath: '/document/lang',
-      message: `language '${lang}' is not supported by languagetool`,
+      message: informativeMessages['6.3.16'].languageNotSupported(lang),
     })
     return ctx
   }
@@ -136,7 +140,10 @@ export async function informativeTest_6_3_16(doc) {
           if (message) messages.set(text, message)
         } catch (error) {
           const reason = error instanceof Error ? error.message : String(error)
-          messages.set(text, `grammar check failed: ${reason}`)
+          messages.set(
+            text,
+            informativeMessages['6.3.16'].grammarCheckFailed(reason)
+          )
         }
       }
     })

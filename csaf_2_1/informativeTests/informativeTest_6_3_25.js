@@ -1,4 +1,5 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
+import { informativeMessages } from '../messages/informativeMessages.js'
 import semver from 'semver'
 import ssvcDecisionPoints from '../../lib/ssvc/ssvc_decision_points.js'
 import { isRegisteredSsvcNamespace } from '../shared/ssvcNamespaces.js'
@@ -103,7 +104,11 @@ export async function informativeTest_6_3_25(doc) {
         ) {
           ctx.infos.push({
             instancePath: `/vulnerabilities/${vulnerabilityIndex}/metrics/${metricIndex}/content/ssvc_v2/selections/${index}`,
-            message: `version ${version} of the decision point ${selection.key} is not the latest version available (${latest})`,
+            message: informativeMessages['6.3.25'].notLatestVersion(
+              version,
+              selection.key,
+              latest
+            ),
           })
         }
       })

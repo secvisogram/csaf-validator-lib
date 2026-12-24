@@ -1,4 +1,5 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
+import { mandatoryMessages } from '../messages/mandatoryMessages.js'
 import bcp47 from 'bcp47'
 
 /*
@@ -101,8 +102,7 @@ export function mandatoryTest_6_1_27_20(doc) {
       ctx.isValid = false
       ctx.errors.push({
         instancePath: `/vulnerabilities/${vulnerabilityIndex}/notes`,
-        message:
-          'needs at least one entry with the title "Vulnerability Summary" or "CVE Description"',
+        message: mandatoryMessages['6.1.27.20'].needsSummaryOrDescription,
       })
     }
 
@@ -115,7 +115,10 @@ export function mandatoryTest_6_1_27_20(doc) {
         ctx.isValid = false
         ctx.errors.push({
           instancePath: `/vulnerabilities/${vulnerabilityIndex}/notes/${index}`,
-          message: `the category of the "${note.title}" note must be "${requiredCategory}"`,
+          message: mandatoryMessages['6.1.27.20'].wrongCategory(
+            note.title,
+            requiredCategory
+          ),
         })
       }
     }

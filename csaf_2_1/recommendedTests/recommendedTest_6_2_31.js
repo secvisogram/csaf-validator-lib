@@ -1,7 +1,7 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
+import { recommendedMessages } from '../messages/recommendedMessages.js'
 
-const MESSAGE =
-  'missing product path: product with serial number or model number should be referenced in a product path.'
+const MESSAGE = recommendedMessages['6.2.31'].missingProductPath
 
 const productIdentificationHelperSchema = /** @type {const} */ ({
   additionalProperties: true,

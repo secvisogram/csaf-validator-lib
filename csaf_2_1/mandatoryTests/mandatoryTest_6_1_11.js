@@ -1,4 +1,5 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
+import { mandatoryMessages } from '../messages/mandatoryMessages.js'
 import { cwecMap } from '../../lib/cwec.js'
 
 /*
@@ -63,7 +64,7 @@ export async function mandatoryTest_6_1_11(doc) {
           isValid = false
           errors.push({
             instancePath: `/vulnerabilities/${i}/cwes/${j}/version`,
-            message: 'no such cwe version is recognized',
+            message: mandatoryMessages['6.1.11'].unknownCweVersion,
           })
           continue
         }
@@ -74,7 +75,7 @@ export async function mandatoryTest_6_1_11(doc) {
           isValid = false
           errors.push({
             instancePath: `/vulnerabilities/${i}/cwes/${j}/id`,
-            message: `no weakness with this id is recognized in CWE ${cwe.version}`,
+            message: mandatoryMessages['6.1.11'].unknownCweId(cwe.version),
           })
           continue
         }
@@ -82,7 +83,7 @@ export async function mandatoryTest_6_1_11(doc) {
           isValid = false
           errors.push({
             instancePath: `/vulnerabilities/${i}/cwes/${j}/name`,
-            message: `the name does not match the weakness with the given id in CWE ${cwe.version}`,
+            message: mandatoryMessages['6.1.11'].cweNameMismatch(cwe.version),
           })
           continue
         }

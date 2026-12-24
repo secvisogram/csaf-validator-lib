@@ -1,4 +1,5 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
+import { informativeMessages } from '../messages/informativeMessages.js'
 import {
   branchSchema,
   collectCtpvrsByProductId,
@@ -145,10 +146,12 @@ export async function informativeTest_6_3_19_1(doc) {
 
           ctx.infos.push({
             instancePath: `/vulnerabilities/${vulnerabilityIndex}/product_status`,
-            message:
-              `Product version range "${rangeName}" of ${productId} overlaps ` +
-              `with "${sibling.name}" of ${sibling.productId}, which belongs ` +
-              'to the same product status group.',
+            message: informativeMessages['6.3.19.1'].rangesOverlap(
+              rangeName,
+              productId,
+              sibling.name,
+              sibling.productId
+            ),
           })
         }
       }

@@ -1,5 +1,6 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 import { toTimeKey } from '../dateHelper.js'
+import { mandatoryMessages } from '../messages/mandatoryMessages.js'
 
 /*
   This is the jtd schema that needs to match the input document so that the
@@ -176,7 +177,7 @@ export function mandatoryTest_6_1_64_2(doc) {
       ctx.isValid = false
       ctx.errors.push({
         instancePath: `/document/involvement/actions/${other.index}`,
-        message: `the action contradicts the action at index ${first.index} by having a different status`,
+        message: mandatoryMessages['6.1.64.2'].contradictingStatus(first.index),
       })
     }
   }

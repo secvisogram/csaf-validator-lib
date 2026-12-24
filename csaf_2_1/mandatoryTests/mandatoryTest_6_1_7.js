@@ -1,4 +1,5 @@
 import { jtdAjv } from '#lib/jtdAjv.js'
+import { mandatoryMessages } from '../messages/mandatoryMessages.js'
 
 /**
  * @typedef {string} Product
@@ -189,7 +190,10 @@ export function mandatoryTest_6_1_7(doc) {
             isValid = false
             const sourceOfMetric = metric.source ? metric.source : ''
             errors.push({
-              message: `Product is member of more than one CVSS-Vectors with the same version '${sameVersion}' and same source '${sourceOfMetric}'.`,
+              message: mandatoryMessages['6.1.7'].multipleCvssVectors(
+                sameVersion,
+                sourceOfMetric
+              ),
               instancePath: `/vulnerabilities/${vulnerabilityIndex}/metrics/${metricIndex}/products/${productIndex}`,
             })
           }

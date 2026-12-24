@@ -1,5 +1,6 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 
+import { recommendedMessages } from '../messages/recommendedMessages.js'
 /*
   This is the jtd schema that needs to match the input document so that the
   test is activated. If this schema doesn't match, it normally means that the input
@@ -39,7 +40,7 @@ export function recommendedTest_6_2_43(doc) {
 
   if (!validateSchema(doc)) {
     ctx.warnings.push({
-      message: 'License expression is not set',
+      message: recommendedMessages['6.2.43'].licenseExpressionIsNot,
       instancePath: '/document/license_expression',
     })
   }

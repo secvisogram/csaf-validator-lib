@@ -1,4 +1,5 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
+import { mandatoryMessages } from '../messages/mandatoryMessages.js'
 
 /*
   This is the jtd schema that needs to match the input document so that the
@@ -57,7 +58,9 @@ export function mandatoryTest_6_1_64_8(doc) {
       ctx.isValid = false
       ctx.errors.push({
         instancePath: `/document/involvement/entity_groups/${index}/entity_group_id`,
-        message: `entity_group_id ${group.entity_group_id} was already defined`,
+        message: mandatoryMessages['6.1.64.8'].duplicateEntityGroupId(
+          group.entity_group_id
+        ),
       })
     }
     seen.add(group.entity_group_id)

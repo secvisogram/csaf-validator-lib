@@ -1,4 +1,5 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
+import { informativeMessages } from '../messages/informativeMessages.js'
 import { entries } from '../../rvisc.js'
 
 const registeredSystemNames = entries.map((entry) => entry.system_name)
@@ -54,7 +55,9 @@ export function informativeTest_6_3_20(doc) {
         if (!registeredSystemNames.includes(id.system_name)) {
           ctx.infos.push({
             instancePath: `/vulnerabilities/${vulnerabilityIndex}/ids/${idIndex}/system_name`,
-            message: `the system name ${id.system_name} is not registered in RVISC`,
+            message: informativeMessages['6.3.20'].systemNameNotRegistered(
+              id.system_name
+            ),
           })
         }
       })

@@ -1,4 +1,5 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
+import { informativeMessages } from '../messages/informativeMessages.js'
 import {
   branchSchema,
   collectCtpvrsByProductId,
@@ -109,7 +110,10 @@ export async function informativeTest_6_3_19_5(doc) {
 
         ctx.infos.push({
           instancePath: sibling.namePath,
-          message: `Product version "${sibling.name}" is part of the sibling product version range "${rangeName}".`,
+          message: informativeMessages['6.3.19.5'].versionInSiblingRange(
+            sibling.name,
+            rangeName
+          ),
         })
       }
     }

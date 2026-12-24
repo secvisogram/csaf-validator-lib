@@ -1,4 +1,5 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
+import { mandatoryMessages } from '../messages/mandatoryMessages.js'
 import bcp47 from 'bcp47'
 
 /*
@@ -81,7 +82,7 @@ export function mandatoryTest_6_1_27_17(doc) {
     ctx.isValid = false
     ctx.errors.push({
       instancePath: `/document/notes`,
-      message: `needs exactly one entry with the title "${reasonTitle}"`,
+      message: mandatoryMessages['6.1.27.17'].needsExactlyOne(reasonTitle),
     })
   }
 
@@ -90,7 +91,7 @@ export function mandatoryTest_6_1_27_17(doc) {
       ctx.isValid = false
       ctx.errors.push({
         instancePath: `/document/notes/${index}`,
-        message: `the category of the "${reasonTitle}" note must be "description"`,
+        message: mandatoryMessages['6.1.27.17'].wrongCategory(reasonTitle),
       })
     }
   }

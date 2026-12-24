@@ -1,4 +1,5 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
+import { informativeMessages } from '../messages/informativeMessages.js'
 import { branchSchema } from '../shared/productVersionRangeHelper/productVersionRange.js'
 import { findBranchSiblingOverlaps } from '../shared/productVersionRangeHelper/branchSiblingOverlaps.js'
 import { initVers } from '../shared/productVersionRangeHelper/versRangesOverlap.js'
@@ -43,7 +44,7 @@ export async function informativeTest_6_3_19_4(doc) {
   )) {
     ctx.infos.push({
       instancePath,
-      message: `Product version range "${other}" overlaps with the sibling product version range "${range}".`,
+      message: informativeMessages['6.3.19.4'].rangesOverlap(other, range),
     })
   }
 

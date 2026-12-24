@@ -1,5 +1,6 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 import { toTimeKey } from '../dateHelper.js'
+import { mandatoryMessages } from '../messages/mandatoryMessages.js'
 
 /*
   This is the jtd schema that needs to match the input document so that the
@@ -63,8 +64,7 @@ export function mandatoryTest_6_1_66(doc) {
     ctx.isValid = false
     ctx.errors.push({
       instancePath: '/document/tracking/initial_release_date',
-      message:
-        'the date of the revision history item with number 1 or 1.0.0 could not be determined',
+      message: mandatoryMessages['6.1.66'].firstRevisionDateUndetermined,
     })
   } else if (
     toTimeKey(firstRevision.date) !== toTimeKey(tracking.initial_release_date)
@@ -72,8 +72,7 @@ export function mandatoryTest_6_1_66(doc) {
     ctx.isValid = false
     ctx.errors.push({
       instancePath: '/document/tracking/initial_release_date',
-      message:
-        'the initial release date does not match the date of the revision history item with number 1 or 1.0.0',
+      message: mandatoryMessages['6.1.66'].initialReleaseDateMismatch,
     })
   }
 

@@ -1,4 +1,5 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
+import { mandatoryMessages } from '../messages/mandatoryMessages.js'
 
 /**
  * The max uuid to check the sharing_group.id for.
@@ -70,7 +71,7 @@ export function mandatoryTest_6_1_38(doc) {
     ctx.isValid = false
     ctx.errors.push({
       instancePath: '/document/distribution/tlp/label',
-      message: `the sharing group uses the Max UUID but the CSAF document is not labeled as TLP:CLEAR`,
+      message: mandatoryMessages['6.1.38'].maxUuidNotClear,
     })
   }
 

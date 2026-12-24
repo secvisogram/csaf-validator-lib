@@ -1,4 +1,5 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
+import { mandatoryMessages } from '../messages/mandatoryMessages.js'
 
 const productIdentificationHelperSchema = /** @type {const} */ ({
   additionalProperties: true,
@@ -180,7 +181,9 @@ export function mandatoryTest_6_1_25(doc) {
         ctx.isValid = false
         ctx.errors.push({
           instancePath: `${hashPrefix}/file_hashes/${fileHashIndex}`,
-          message: `there is already a hash with the algorithm ${fileHash.algorithm}`,
+          message: mandatoryMessages['6.1.25'].duplicateAlgorithm(
+            fileHash.algorithm
+          ),
         })
       }
       algorithmSet.add(fileHash.algorithm)

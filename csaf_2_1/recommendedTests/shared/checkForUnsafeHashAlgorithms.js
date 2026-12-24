@@ -18,8 +18,13 @@ const validateHash = ajv.compile(hashSchema)
 /**
  * @param {unknown} doc
  * @param {string} hashName
+ * @param {(hashName: string) => string} buildMessage
  */
-export default function checkForUnsafeHashAlgorithms(doc, hashName) {
+export default function checkForUnsafeHashAlgorithms(
+  doc,
+  hashName,
+  buildMessage
+) {
   const ctx = {
     warnings:
       /** @type {Array<{ instancePath: string; message: string }>} */ ([]),
@@ -31,7 +36,7 @@ export default function checkForUnsafeHashAlgorithms(doc, hashName) {
     if (hashSet.has(hashName) && hashSet.size === 1) {
       ctx.warnings.push({
         instancePath: path,
-        message: `use of ${hashName} as the only hash algorithm`,
+        message: buildMessage(hashName),
       })
     }
   })

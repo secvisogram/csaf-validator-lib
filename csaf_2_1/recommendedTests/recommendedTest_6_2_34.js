@@ -1,6 +1,8 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 import { isRegisteredSsvcNamespace } from '../shared/ssvcNamespaces.js'
 
+import { recommendedMessages } from '../messages/recommendedMessages.js'
+
 const inputSchema = /** @type {const} */ ({
   additionalProperties: true,
   properties: {
@@ -64,7 +66,9 @@ export function recommendedTest_6_2_34(doc) {
       selections.forEach((selection, selectionIndex) => {
         if (!isRegisteredSsvcNamespace(selection.namespace)) {
           context.warnings.push({
-            message: `The used namespace "${selection.namespace}" is not a registered namespace`,
+            message: recommendedMessages['6.2.34'].theUsedNamespaceIs(
+              selection.namespace
+            ),
             instancePath: `/vulnerabilities/${vulnerabilityIndex}/metrics/${metricIndex}/content/ssvc_v2/selections/${selectionIndex}/namespace`,
           })
         }

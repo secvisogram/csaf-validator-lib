@@ -1,5 +1,7 @@
 import { walkPath } from '../../lib/walkPaths.js'
 
+import { recommendedMessages } from '../messages/recommendedMessages.js'
+
 const X_EXTENSIONS_PATHS = /** @type {string[]} */ [
   '/document/x_extensions[]',
   '/x_extensions[]',
@@ -36,7 +38,8 @@ export async function recommendedTest_6_2_39_5(doc) {
     await walkPath(doc, path, async (instancePath) => {
       ctx.warnings.push({
         instancePath,
-        message: `for document category "${docCategory}" the document must not contain an extension`,
+        message:
+          recommendedMessages['6.2.39.5'].forDocumentCategoryThe(docCategory),
       })
     })
   }

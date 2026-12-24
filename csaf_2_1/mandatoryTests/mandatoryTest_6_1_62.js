@@ -1,5 +1,6 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 import { compareZonedDateTimes } from '../dateHelper.js'
+import { mandatoryMessages } from '../messages/mandatoryMessages.js'
 
 /*
   This is the jtd schema that needs to match the input document so that the
@@ -111,8 +112,7 @@ export function mandatoryTest_6_1_62(doc) {
       ctx.errors.push({
         instancePath: `/vulnerabilities/${vulnerabilityIndex}/discovery_date`,
         message:
-          `The document is in status ${status} but the discovery_date is newer ` +
-          `than the date of newest item in the revision_history`,
+          mandatoryMessages['6.1.62'].discoveryDateNewerThanRevision(status),
       })
     }
 
@@ -124,7 +124,7 @@ export function mandatoryTest_6_1_62(doc) {
       ctx.isValid = false
       ctx.errors.push({
         instancePath: `/vulnerabilities/${vulnerabilityIndex}/discovery_date`,
-        message: 'the discovery_date is newer than the disclosure_date',
+        message: mandatoryMessages['6.1.62'].discoveryDateNewerThanDisclosure,
       })
     }
   })

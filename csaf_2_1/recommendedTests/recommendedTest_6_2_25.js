@@ -1,5 +1,6 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 import { cwecMap } from '../../lib/cwec.js'
+import { recommendedMessages } from '../messages/recommendedMessages.js'
 
 /*
   This is the jtd schema that needs to match the input document so that the
@@ -71,8 +72,8 @@ export async function recommendedTest_6_2_25(doc) {
             ) {
               const message =
                 entry.usage === 'Discouraged'
-                  ? 'the usage of the weakness with the given id is discouraged'
-                  : 'the usage of the weakness with the given id is prohibited'
+                  ? recommendedMessages['6.2.25'].usageDiscouraged
+                  : recommendedMessages['6.2.25'].usageProhibited
 
               context.warnings.push({
                 instancePath: `/vulnerabilities/${i}/cwes/${j}/id`,
