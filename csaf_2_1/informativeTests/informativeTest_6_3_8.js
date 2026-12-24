@@ -1,4 +1,5 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
+import { informativeMessages } from '../messages/informativeMessages.js'
 import bcp47 from 'bcp47'
 import { walkPath } from '../../lib/walkPaths.js'
 import runHunspell from '../../hunspell/runHunspell.js'
@@ -137,13 +138,15 @@ export async function informativeTest_6_3_8(
     if (/** @type {any} */ (e)?.code === 'ENOENT') {
       ctx.infos.push({
         instancePath: '/document/lang',
-        message: 'hunspell is not available, spell check was skipped',
+        message: informativeMessages['6.3.8'].hunspellNotAvailable,
       })
       return ctx
     }
     ctx.infos.push({
       instancePath: '/document/lang',
-      message: `language "${doc.document.lang}" is not supported`,
+      message: informativeMessages['6.3.8'].languageNotSupported(
+        doc.document.lang
+      ),
     })
     return ctx
   }
@@ -174,7 +177,7 @@ export async function informativeTest_6_3_8(
       ctx.infos.length = 0
       ctx.infos.push({
         instancePath: '/document/lang',
-        message: 'Error while parsing hunspell output',
+        message: informativeMessages['6.3.8'].hunspellParseError,
       })
       return ctx
     }
@@ -184,7 +187,9 @@ export async function informativeTest_6_3_8(
   for (const [instancePath, set] of byPath) {
     ctx.infos.push({
       instancePath,
-      message: `there are spelling mistakes in: ${[...set].join(', ')}`,
+      message: informativeMessages['6.3.8'].spellingMistakes(
+        [...set].join(', ')
+      ),
     })
   }
 

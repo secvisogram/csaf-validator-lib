@@ -1,4 +1,5 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
+import { mandatoryMessages } from '../messages/mandatoryMessages.js'
 import bcp47 from 'bcp47'
 
 /*
@@ -81,7 +82,7 @@ export function mandatoryTest_6_1_27_19(doc) {
     ctx.isValid = false
     ctx.errors.push({
       instancePath: `/document/references`,
-      message: `\`csaf_superseded\` must have at least one document reference with a summary starting with \`${summaryTitle}\` and category \`external\``,
+      message: mandatoryMessages['6.1.27.19'].needsReference(summaryTitle),
     })
   }
 
@@ -94,7 +95,10 @@ export function mandatoryTest_6_1_27_19(doc) {
           : `\`${reference.category}\``
       ctx.errors.push({
         instancePath: `/document/references/${index}`,
-        message: `The category of the \`${summaryTitle}\` reference must be present and contain the value \`external\` (was: ${was}).`,
+        message: mandatoryMessages['6.1.27.19'].wrongCategory(
+          summaryTitle,
+          was
+        ),
       })
     }
   }

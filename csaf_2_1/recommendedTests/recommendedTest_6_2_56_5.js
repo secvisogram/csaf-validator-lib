@@ -1,5 +1,6 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 
+import { recommendedMessages } from '../messages/recommendedMessages.js'
 /*
   This is the jtd schema that needs to match the input document so that the
   test is activated. If this schema doesn't match it normally means that the input
@@ -84,8 +85,7 @@ export function recommendedTest_6_2_56_5(doc) {
     if (Date.parse(action.date) > newestRevision) {
       ctx.warnings.push({
         instancePath: `/document/involvement/actions/${index}/date`,
-        message:
-          'the date of the action is newer than the newest item of the revision history',
+        message: recommendedMessages['6.2.56.5'].theDateOfThe,
       })
     }
   })

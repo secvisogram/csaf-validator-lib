@@ -4,6 +4,7 @@ import {
   HASH_ALGORITHM_LENGTHS,
   VARIABLE_LENGTH_ALGORITHMS,
 } from '../shared/csafHelpers/hashAlgorithms.js'
+import { mandatoryMessages } from '../messages/mandatoryMessages.js'
 
 /**
  * This implements the mandatory test 6.1.63 of the CSAF 2.1 standard.
@@ -38,8 +39,10 @@ export function mandatoryTest_6_1_63(doc) {
         ctx.warnings.push({
           instancePath: `${path}/${fileHashIndex}/algorithm`,
           message: ALGORITHMS_IN_SPEC.has(algorithm)
-            ? `the hash algorithm '${algorithm}' is specified in section 3.1.10.3.2 but is not supported by this implementation.`
-            : `the hash algorithm '${algorithm}' is not specified in section 3.1.10.3.2 and is not supported by this implementation.`,
+            ? mandatoryMessages['6.1.63'].algorithmInSpecNotSupported(algorithm)
+            : mandatoryMessages['6.1.63'].algorithmNotInSpecNotSupported(
+                algorithm
+              ),
         })
         return
       }
@@ -48,7 +51,11 @@ export function mandatoryTest_6_1_63(doc) {
         ctx.isValid = false
         ctx.errors.push({
           instancePath: `${path}/${fileHashIndex}/value`,
-          message: `hash value has ${value.length} characters, but algorithm '${algorithm}' requires exactly ${expectedLength} characters`,
+          message: mandatoryMessages['6.1.63'].wrongHashLength(
+            value.length,
+            algorithm,
+            expectedLength
+          ),
         })
       }
     })

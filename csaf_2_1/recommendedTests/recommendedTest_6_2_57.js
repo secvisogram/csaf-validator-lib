@@ -1,5 +1,6 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 
+import { recommendedMessages } from '../messages/recommendedMessages.js'
 /*
   This is the jtd schema that needs to match the input document so that the
   test is activated. If this schema doesn't match it normally means that the input
@@ -72,7 +73,7 @@ export function recommendedTest_6_2_57(doc) {
     if (id !== undefined && !referenced.has(id)) {
       ctx.warnings.push({
         instancePath: `/vulnerabilities/${index}/dl_vuln_id`,
-        message: 'the document-local vuln ID is defined but never used',
+        message: recommendedMessages['6.2.57'].theDocumentLocalVuln,
       })
     }
   })

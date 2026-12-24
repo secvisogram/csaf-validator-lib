@@ -6,6 +6,7 @@ import {
   isNoProductionUseSsvcNamespace,
   isRegisteredSsvcNamespace,
 } from '../shared/ssvcNamespaces.js'
+import { mandatoryMessages } from '../messages/mandatoryMessages.js'
 
 /*
   This is the jtd schema that needs to match the input document so that the
@@ -125,7 +126,9 @@ export function mandatoryTest_6_1_48(doc) {
             ctx.isValid = false
             ctx.errors.push({
               instancePath: `/vulnerabilities/${vulnerabilityIndex}/metrics/${metricIndex}/content/ssvc_v2/selections/${selectionIndex}`,
-              message: `invalid namespace ${selection.namespace} used in selection`,
+              message: mandatoryMessages['6.1.48'].invalidNamespace(
+                selection.namespace
+              ),
             })
             return
           }
@@ -152,14 +155,18 @@ export function mandatoryTest_6_1_48(doc) {
             ctx.isValid = false
             ctx.errors.push({
               instancePath: `/vulnerabilities/${vulnerabilityIndex}/metrics/${metricIndex}/content/ssvc_v2/selections/${selectionIndex}`,
-              message: `there exists no decision point with key ${selection.key} and version ${selection.version} in the namespace ${selection.namespace}`,
+              message: mandatoryMessages['6.1.48'].noDecisionPoint(
+                selection.key,
+                selection.version,
+                selection.namespace
+              ),
             })
           } else {
             if (!areValuesValid(selectedDecisionPnt.values, selection.values)) {
               ctx.isValid = false
               ctx.errors.push({
                 instancePath: `/vulnerabilities/${vulnerabilityIndex}/metrics/${metricIndex}/content/ssvc_v2/selections/${selectionIndex}`,
-                message: `this decision point contains invalid values`,
+                message: mandatoryMessages['6.1.48'].invalidValues,
               })
             } else if (
               !areValuesInOrder(selectedDecisionPnt.values, selection.values)
@@ -167,7 +174,7 @@ export function mandatoryTest_6_1_48(doc) {
               ctx.isValid = false
               ctx.errors.push({
                 instancePath: `/vulnerabilities/${vulnerabilityIndex}/metrics/${metricIndex}/content/ssvc_v2/selections/${selectionIndex}`,
-                message: `this decision point values are not in order`,
+                message: mandatoryMessages['6.1.48'].valuesNotInOrder,
               })
             }
           }

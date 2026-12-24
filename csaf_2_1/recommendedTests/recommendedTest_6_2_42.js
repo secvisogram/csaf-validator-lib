@@ -1,6 +1,8 @@
 import { PackageURL } from 'packageurl-js'
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 
+import { recommendedMessages } from '../messages/recommendedMessages.js'
+
 const fullProductNameSchema = /** @type {const} */ ({
   additionalProperties: true,
   optionalProperties: {
@@ -210,7 +212,10 @@ function checkCpe(
     if (isCpeNotSet(cpeValue)) {
       warnings.push({
         instancePath,
-        message: `CPE counterpart for branch category "${category}" is not set but branch name is "${name}"`,
+        message: recommendedMessages['6.2.42'].cpeCounterpartForBranch(
+          category,
+          name
+        ),
       })
       continue
     }
@@ -218,7 +223,10 @@ function checkCpe(
     if (containsWildcard(cpeValue) && !containsWildcard(name)) {
       warnings.push({
         instancePath,
-        message: `CPE counterpart for branch category "${category}" contains a wildcard but branch name "${name}" does not indicate one`,
+        message: recommendedMessages['6.2.42'].cpeCounterpartForBranch2(
+          category,
+          name
+        ),
       })
       continue
     }
@@ -227,7 +235,10 @@ function checkCpe(
       if (normalizeCpeValue(cpeValue) !== normalizeCpeValue(name)) {
         warnings.push({
           instancePath,
-          message: `CPE version "${cpeValue}" does not match branch version "${name}"`,
+          message: recommendedMessages['6.2.42'].cpeVersionDoesNot(
+            cpeValue,
+            name
+          ),
         })
       }
     }
@@ -249,9 +260,11 @@ function checkCpe(
             categories.length > 0 ? ` (${categories.join(' / ')})` : ''
           warnings.push({
             instancePath,
-            message:
-              `CPE has extra information at index ${index} ("${cpeValue}") with no corresponding branch ` +
-              `category${categoryHint}`,
+            message: recommendedMessages['6.2.42'].cpeHasExtraInformation(
+              index,
+              cpeValue,
+              categoryHint
+            ),
           })
         }
       }
@@ -284,7 +297,11 @@ function checkPurl(purlStr, categorizedBranchNames, instancePath, warnings) {
     if (!purlValue) {
       warnings.push({
         instancePath,
-        message: `PURL "${purlComponent}" is not set but branch category "${category}" has value "${name}"`,
+        message: recommendedMessages['6.2.42'].purlIsNotSet(
+          purlComponent,
+          category,
+          name
+        ),
       })
       continue
     }
@@ -292,7 +309,10 @@ function checkPurl(purlStr, categorizedBranchNames, instancePath, warnings) {
     if (containsWildcard(purlValue) && !containsWildcard(name)) {
       warnings.push({
         instancePath,
-        message: `PURL "${purlComponent}" contains a wildcard but branch name "${name}" does not indicate one`,
+        message: recommendedMessages['6.2.42'].purlContainsAWildcard(
+          purlComponent,
+          name
+        ),
       })
       continue
     }
@@ -300,7 +320,10 @@ function checkPurl(purlStr, categorizedBranchNames, instancePath, warnings) {
     if (category === 'product_version' && purlValue !== name) {
       warnings.push({
         instancePath,
-        message: `PURL version "${purlValue}" does not match branch version "${name}"`,
+        message: recommendedMessages['6.2.42'].purlVersionDoesNot(
+          purlValue,
+          name
+        ),
       })
     }
   }

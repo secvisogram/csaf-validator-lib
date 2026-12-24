@@ -1,4 +1,5 @@
-﻿import { jtdAjv as ajv } from '#lib/jtdAjv.js'
+import { mandatoryMessages } from '../messages/mandatoryMessages.js'
+import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 
 /*
   This is the jtd schema that needs to match the input document so that the
@@ -71,7 +72,7 @@ export function mandatoryTest_6_1_65_1(doc) {
         ctx.isValid = false
         ctx.errors.push({
           instancePath: `/document/involvement/actions/${actionIndex}/dl_vuln_ids/${idIndex}`,
-          message: `the document-local vuln ID "${dlVulnId}" is not defined in the vulnerabilities`,
+          message: mandatoryMessages['6.1.65.1'].vulnIdNotDefined(dlVulnId),
         })
       }
     })

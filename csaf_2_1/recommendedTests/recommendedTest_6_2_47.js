@@ -1,6 +1,7 @@
 import { jtdAjv } from '#lib/jtdAjv.js'
 import { isCanonicalUrl } from '../../lib/shared/urlHelper.js'
 
+import { recommendedMessages } from '../messages/recommendedMessages.js'
 /** @typedef {import('ajv/dist/jtd.js').JTDDataType<typeof inputSchema>} InputSchema */
 
 /** @typedef {InputSchema['vulnerabilities'][number]} Vulnerability */
@@ -97,9 +98,9 @@ function getCanonicalUrl(references, trackingId) {
 function checkSeverityRatingAndNoSource(metric, canonicalURL) {
   if (metric?.content?.qualitative_severity_rating) {
     if (!metric.source) {
-      return 'as no "source" is given'
+      return recommendedMessages['6.2.47'].noSource
     } else if (metric.source === canonicalURL) {
-      return 'as the "source" property equals to the canonical URL'
+      return recommendedMessages['6.2.47'].sourceEqualsCanonicalUrl
     } else {
       return null
     }
@@ -151,7 +152,9 @@ export function recommendedTest_6_2_47(doc) {
 
     invalidPaths?.forEach((path) => {
       ctx.warnings.push({
-        message: `a qualitative severity rating is used by the issuing party (${path.message})`,
+        message: recommendedMessages['6.2.47'].aQualitativeSeverityRating(
+          path.message
+        ),
         instancePath: path.path,
       })
     })

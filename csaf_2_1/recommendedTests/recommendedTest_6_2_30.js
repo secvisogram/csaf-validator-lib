@@ -1,5 +1,6 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 
+import { recommendedMessages } from '../messages/recommendedMessages.js'
 /*
   This is the jtd schema that needs to match the input document so that the
   test is activated. If this schema doesn't match it normally means that the input
@@ -56,7 +57,7 @@ export function recommendedTest_6_2_30(doc) {
   ) {
     ctx.warnings.push({
       instancePath: '/document/distribution/sharing_group',
-      message: 'TLP:CLEAR documents should not use a "sharing_group"',
+      message: recommendedMessages['6.2.30'].tlpClearDocumentsShould,
     })
   }
 

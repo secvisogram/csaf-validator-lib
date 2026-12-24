@@ -1,5 +1,7 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 
+import { recommendedMessages } from '../messages/recommendedMessages.js'
+
 const branchSchema = /** @type {const} */ ({
   additionalProperties: true,
   optionalProperties: {
@@ -80,8 +82,7 @@ function checkBranch(branch, basePath, warnings) {
     ) {
       warnings.push({
         instancePath: `${basePath}/name`,
-        message:
-          'Branch with category "vendor" should not have the name "Open Source"',
+        message: recommendedMessages['6.2.48'].branchWithCategoryVendor,
       })
     }
   }

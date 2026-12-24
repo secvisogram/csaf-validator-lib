@@ -2,6 +2,7 @@ import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 import { collectNotListedLicenses } from '#lib/license/allNonExistingLicenses.js'
 import { checkLicenseNote } from '#lib/license/licenseNote.js'
 import { isLangEnglishOrUnspecified } from '#lib/shared/languageSpecificTranslation.js'
+import { mandatoryMessages } from '../messages/mandatoryMessages.js'
 
 /*
   This is the jtd schema that needs to match the input document so that the
@@ -84,10 +85,9 @@ export function mandatoryTest_6_1_55(doc) {
   if (isLangEnglishOrUnspecified(doc.document.lang)) {
     const notListedLicenses = getNotListedLicenses(licenseToCheck)
     if (notListedLicenses.length > 0) {
-      const notListedMessage =
-        `The license_expression contains the following license identifiers that ` +
-        `are not listed in Aboutcode's or SPDX license list: ` +
-        `"${notListedLicenses.join(', ')}". `
+      const notListedMessage = mandatoryMessages['6.1.55'].notListedLicenses(
+        notListedLicenses.join(', ')
+      )
       const errors = checkLicenseNote(
         doc.document.notes ?? [],
         'License',

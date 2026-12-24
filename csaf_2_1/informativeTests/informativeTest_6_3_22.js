@@ -1,4 +1,5 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
+import { informativeMessages } from '../messages/informativeMessages.js'
 
 const fullProductNameSchema = /** @type {const} */ ({
   additionalProperties: true,
@@ -89,7 +90,8 @@ export function informativeTest_6_3_22(doc) {
     if (referencedProductId && pathProductIds.has(referencedProductId)) {
       ctx.infos.push({
         instancePath,
-        message: `nested product path detected for product_id: ${referencedProductId}`,
+        message:
+          informativeMessages['6.3.22'].nestedProductPath(referencedProductId),
       })
     }
   }

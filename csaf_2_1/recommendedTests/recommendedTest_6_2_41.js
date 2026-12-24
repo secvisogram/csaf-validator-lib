@@ -1,6 +1,8 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 import { compareZonedDateTimes } from '../dateHelper.js'
 
+import { recommendedMessages } from '../messages/recommendedMessages.js'
+
 const inputSchema = /** @type {const} */ ({
   additionalProperties: true,
   properties: {
@@ -121,9 +123,11 @@ export function recommendedTest_6_2_41(doc) {
     if (diffInMs > fifteenDaysMs) {
       context.warnings.push({
         instancePath: `/vulnerabilities/${vulnerabilityIndex}/metrics/content/epss/timestamp`,
-        message:
-          `the status is ${status}, but the EPSS "timestamp:" ${newestEpss.timestamp} is more than 15 days ` +
-          `older than the newest "revision history date:" ${newestRevisionHistoryItem.date}`,
+        message: recommendedMessages['6.2.41'].theStatusIsBut(
+          status,
+          newestEpss.timestamp,
+          newestRevisionHistoryItem.date
+        ),
       })
     }
   })

@@ -1,4 +1,5 @@
 import { walkPath } from '../../lib/walkPaths.js'
+import { mandatoryMessages } from '../messages/mandatoryMessages.js'
 import {
   collectGroupIdsFromProductTree,
   findMissingDefinitions,
@@ -33,7 +34,9 @@ export async function mandatoryTest_6_1_4(doc) {
         /** @type {{id: string, instancePath: string}} */ missingGroupDefinition
       ) => {
         ctx.errors.push({
-          message: `definition of group id \`${missingGroupDefinition.id}\` missing`,
+          message: mandatoryMessages['6.1.4'].missingDefinition(
+            missingGroupDefinition.id
+          ),
           instancePath: missingGroupDefinition.instancePath,
         })
       }

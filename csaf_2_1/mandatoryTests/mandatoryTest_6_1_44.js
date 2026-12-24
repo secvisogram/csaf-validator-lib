@@ -1,5 +1,6 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 import { containsMultipleUnescapedStars } from './shared/wildcardUtils.js'
+import { mandatoryMessages } from '../messages/mandatoryMessages.js'
 
 const fullProductNameSchema = /** @type {const} */ ({
   additionalProperties: true,
@@ -146,7 +147,7 @@ export function mandatoryTest_6_1_44(doc) {
       ctx.isValid = false
       ctx.errors.push({
         instancePath: `${prefix}/product_identification_helper/serial_numbers/${invalidNumberIndex}`,
-        message: 'Serial number contains multiple unescaped stars',
+        message: mandatoryMessages['6.1.44'].multipleUnescapedStars,
       })
     })
   }
@@ -167,7 +168,7 @@ export function mandatoryTest_6_1_44(doc) {
       ctx.isValid = false
       ctx.errors.push({
         instancePath: `${prefix}/product/product_identification_helper/serial_numbers/${invalidNumberIndex}`,
-        message: 'Serial number contains multiple unescaped stars',
+        message: mandatoryMessages['6.1.44'].multipleUnescapedStars,
       })
     })
     branch.branches?.forEach((branch, index) => {

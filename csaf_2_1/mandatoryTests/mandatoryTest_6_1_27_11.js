@@ -1,4 +1,5 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
+import { mandatoryMessages } from '../messages/mandatoryMessages.js'
 
 /*
   This is the jtd schema that needs to match the input document so that the
@@ -60,7 +61,7 @@ export function mandatoryTest_6_1_27_11(doc) {
     isValid = false
     errors.push({
       instancePath: '',
-      message: 'needs vulnerabilities',
+      message: mandatoryMessages['6.1.27.11'].needsVulnerabilities,
     })
   }
   return { errors, isValid }

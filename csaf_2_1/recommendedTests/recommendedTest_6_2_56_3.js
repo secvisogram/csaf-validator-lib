@@ -1,6 +1,7 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 import { collectActionEntityRefs } from './shared/collectActionEntityRefs.js'
 
+import { recommendedMessages } from '../messages/recommendedMessages.js'
 /*
   This is the jtd schema that needs to match the input document so that the
   test is activated. If this schema doesn't match it normally means that the input
@@ -81,7 +82,9 @@ export function recommendedTest_6_2_56_3(doc) {
     if (!references.has(entity.entity_id)) {
       ctx.warnings.push({
         instancePath: `/document/involvement/entities/${index}/entity_id`,
-        message: `the entity ID "${entity.entity_id}" is defined but never used`,
+        message: recommendedMessages['6.2.56.3'].theEntityIdIs(
+          entity.entity_id
+        ),
       })
     }
   })

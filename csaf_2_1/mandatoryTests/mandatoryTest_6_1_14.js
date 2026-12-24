@@ -1,4 +1,5 @@
 import semver from 'semver'
+import { mandatoryMessages } from '../messages/mandatoryMessages.js'
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 import { compareZonedDateTimes } from '../dateHelper.js'
 
@@ -101,8 +102,7 @@ export function mandatoryTest_6_1_14(doc) {
     ctx.isValid = false
     ctx.errors.push({
       instancePath: `/document/tracking/revision_history`,
-      message:
-        'items must be in ascending order when sorted by `date` and `number`',
+      message: mandatoryMessages['6.1.14'].notAscending,
     })
   }
 

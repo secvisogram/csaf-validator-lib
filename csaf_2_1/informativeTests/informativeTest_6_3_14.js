@@ -1,4 +1,5 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
+import { informativeMessages } from '../messages/informativeMessages.js'
 import { isRegisteredSsvcNamespace } from '#csaf_2_1/shared/ssvcNamespaces.js'
 
 const inputSchema = /** @type {const} */ ({
@@ -90,7 +91,9 @@ export function informativeTest_6_3_14(doc) {
         if (!isRegisteredSsvcNamespace(selection.namespace)) {
           ctx.infos.push({
             instancePath: `/vulnerabilities/${vulnerabilityIndex}/metrics/${metricIndex}/content/ssvc_v2/selections/${selectionIndex}/namespace`,
-            message: `SSVC decision point namespace "${selection.namespace}" is unregistered and the document is not labeled TLP:CLEAR`,
+            message: informativeMessages['6.3.14'].unregisteredNamespace(
+              selection.namespace
+            ),
           })
         }
       })

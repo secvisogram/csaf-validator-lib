@@ -1,5 +1,7 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 
+import { recommendedMessages } from '../messages/recommendedMessages.js'
+
 const branchSchema = /** @type {const} */ ({
   additionalProperties: true,
   optionalProperties: {
@@ -220,7 +222,7 @@ export function recommendedTest_6_2_39_1(doc) {
 
       ctx.warnings.push({
         instancePath: `/vulnerabilities/${vulnIndex}/product_status`,
-        message: `Product "${productId}" is listed as affected but has no corresponding fixed product in the same vulnerability.`,
+        message: recommendedMessages['6.2.39.1'].productIsListedAs(productId),
       })
     }
   })

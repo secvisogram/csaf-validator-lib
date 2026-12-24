@@ -1,4 +1,5 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
+import { informativeMessages } from '../messages/informativeMessages.js'
 import testURL from '#lib/informativeTests/shared/testURL.js'
 import { walkPath } from '#lib/walkPaths.js'
 
@@ -192,7 +193,7 @@ export async function informativeTest_6_3_6(doc) {
       await testURL(value, () => {
         ctx.infos.push({
           instancePath,
-          message: 'use of non-self referencing urls failing to resolve',
+          message: informativeMessages['6.3.6'].nonSelfReferencingUrls,
         })
       })
     })
@@ -214,7 +215,7 @@ export async function informativeTest_6_3_6(doc) {
       await testURL(value.url, () => {
         ctx.infos.push({
           instancePath: instancePath + '/url',
-          message: 'use of non-self referencing urls failing to resolve',
+          message: informativeMessages['6.3.6'].nonSelfReferencingUrls,
         })
       })
     })

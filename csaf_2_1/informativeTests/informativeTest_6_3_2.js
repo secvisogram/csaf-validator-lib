@@ -1,4 +1,5 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
+import { informativeMessages } from '../messages/informativeMessages.js'
 
 const inputSchema = /** @type {const} */ ({
   additionalProperties: true,
@@ -59,7 +60,7 @@ export function informativeTest_6_3_2(doc) {
         ) {
           ctx.infos.push({
             instancePath: `/vulnerabilities/${vulnerabilityIndex}/metrics/${metricIndex}/content/cvss_v3/version`,
-            message: 'It is recommended to upgrade to CVSS v3.1.',
+            message: informativeMessages['6.3.2'].upgradeToCvssV31,
           })
         }
       }

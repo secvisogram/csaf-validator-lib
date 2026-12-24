@@ -1,4 +1,5 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
+import { informativeMessages } from '../messages/informativeMessages.js'
 import { collectActionEntityRefs } from '../recommendedTests/shared/collectActionEntityRefs.js'
 
 /*
@@ -67,7 +68,9 @@ export function informativeTest_6_3_26_2(doc) {
     if (!refs.has(group.entity_group_id)) {
       ctx.infos.push({
         instancePath: `/document/involvement/entity_groups/${index}/entity_group_id`,
-        message: `the entity group ID "${group.entity_group_id}" is defined but never used`,
+        message: informativeMessages['6.3.26.2'].entityGroupUnused(
+          group.entity_group_id
+        ),
       })
     }
   })

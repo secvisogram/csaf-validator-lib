@@ -5,6 +5,7 @@ import {
   NO_SHARING_ALLOWED,
   PUBLIC,
 } from '../sharingGroup.js'
+import { mandatoryMessages } from '../messages/mandatoryMessages.js'
 
 /*
   This is the jtd schema that needs to match the input document so that the
@@ -65,12 +66,12 @@ export function mandatoryTest_6_1_41(doc) {
     if (typeof sharingGroupName === 'string') {
       ctx.errors.push({
         instancePath: '/document/distribution/sharing_group/id',
-        message: `the Max UUID is used but the sharing group name does not equal "${PUBLIC}"`,
+        message: mandatoryMessages['6.1.41'].maxUuidNameMismatch(PUBLIC),
       })
     } else {
       ctx.errors.push({
         instancePath: '/document/distribution/sharing_group/id',
-        message: `the Max UUID is used but the sharing group name does not exist`,
+        message: mandatoryMessages['6.1.41'].maxUuidNameMissing,
       })
     }
   } else if (
@@ -82,12 +83,13 @@ export function mandatoryTest_6_1_41(doc) {
     if (typeof sharingGroupName === 'string') {
       ctx.errors.push({
         instancePath: '/document/distribution/sharing_group/id',
-        message: `the Nil UUID is used but the sharing group name does not equal "${NO_SHARING_ALLOWED}"`,
+        message:
+          mandatoryMessages['6.1.41'].nilUuidNameMismatch(NO_SHARING_ALLOWED),
       })
     } else {
       ctx.errors.push({
         instancePath: '/document/distribution/sharing_group/id',
-        message: `the Nil UUID is used but the sharing group name does not exist`,
+        message: mandatoryMessages['6.1.41'].nilUuidNameMissing,
       })
     }
   }

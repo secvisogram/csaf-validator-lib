@@ -1,4 +1,5 @@
 import { walkPath } from '../../lib/walkPaths.js'
+import { informativeMessages } from '../messages/informativeMessages.js'
 
 const X_EXTENSIONS_PATHS = /** @type {string[]} */ [
   '/document/x_extensions[]',
@@ -27,7 +28,7 @@ export async function informativeTest_6_3_21_1(doc) {
       if (extension?.category === 'essential') {
         ctx.infos.push({
           instancePath: `${instancePath}/category`,
-          message: 'extension category is essential',
+          message: informativeMessages['6.3.21.1'].essentialExtensionCategory,
         })
       }
     })

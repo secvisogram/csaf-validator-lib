@@ -1,4 +1,5 @@
 import { walkHashes } from '../shared/csafHelpers/walkHashes.js'
+import { informativeMessages } from '../messages/informativeMessages.js'
 
 /**
  * This implements the informative test 6.3.5 of the CSAF 2.1 standard.
@@ -15,7 +16,9 @@ export function informativeTest_6_3_5(doc) {
       if (typeof fileHash.value === 'string' && fileHash.value.length < 64) {
         ctx.infos.push({
           instancePath: `${path}/${fileHashIndex}/value`,
-          message: `hash value is only ${fileHash.value.length} characters; minimum recommended length is 64`,
+          message: informativeMessages['6.3.5'].hashTooShort(
+            fileHash.value.length
+          ),
         })
       }
     })

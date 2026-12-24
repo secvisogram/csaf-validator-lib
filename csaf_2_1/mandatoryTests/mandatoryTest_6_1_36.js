@@ -1,4 +1,5 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
+import { mandatoryMessages } from '../messages/mandatoryMessages.js'
 
 /**
  * @typedef {'workaround'
@@ -207,7 +208,13 @@ export function mandatoryTest_6_1_36(doc) {
           if (prohibitionRuleMap.get(category)?.has(productStatus)) {
             ctx.errors.push({
               instancePath: `/vulnerabilities/${vulnerabilityIndex}/remediations/${remediationIndex}`,
-              message: `contradicting combination of product status ${productStatus} and remediation category ${category} for product id "${productId}"`,
+              message: mandatoryMessages[
+                '6.1.36'
+              ].contradictingStatusAndRemediation(
+                productStatus,
+                category,
+                productId
+              ),
             })
             ctx.isValid = false
           }

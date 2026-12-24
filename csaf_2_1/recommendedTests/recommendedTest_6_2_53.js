@@ -1,6 +1,8 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 import { entries } from '../../rvisc.js'
 
+import { recommendedMessages } from '../messages/recommendedMessages.js'
+
 const registeredIdSystems = entries.map((entry) => ({
   system_name: entry.system_name,
   common_name: entry.common_name,
@@ -67,7 +69,9 @@ export function recommendedTest_6_2_53(doc) {
       if (!registeredSystem.text_pattern.test(id.text)) {
         ctx.warnings.push({
           instancePath: `/vulnerabilities/${vulnIndex}/ids/${idIndex}/text`,
-          message: `the text does not match the text_pattern of the registered ID system "${registeredSystem.common_name}"`,
+          message: recommendedMessages['6.2.53'].theTextDoesNot(
+            registeredSystem.common_name
+          ),
         })
       }
     })

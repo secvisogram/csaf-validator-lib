@@ -1,6 +1,8 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 import { walkPath } from '../../lib/walkPaths.js'
 
+import { recommendedMessages } from '../messages/recommendedMessages.js'
+
 const branchSchema = /** @type {const} */ ({
   additionalProperties: true,
   optionalProperties: {
@@ -45,7 +47,9 @@ export async function recommendedTest_6_2_49(doc) {
       if (isUpperOpenEnded(branch.name)) {
         ctx.warnings.push({
           instancePath: `${instancePath}/name`,
-          message: `The product version range "${branch.name}" is upper open ended.`,
+          message: recommendedMessages['6.2.49'].theProductVersionRange(
+            branch.name
+          ),
         })
       }
     }

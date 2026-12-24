@@ -5,6 +5,7 @@ import {
   localDateToTimeZonedDate,
 } from '../dateHelper.js'
 
+import { recommendedMessages } from '../messages/recommendedMessages.js'
 /*
   This is the jtd schema that needs to match the input document so that the
   test is activated. If this schema doesn't match it normally means that the input
@@ -110,7 +111,10 @@ export async function recommendedTest_6_2_24(doc) {
           ) {
             context.warnings.push({
               instancePath: `/vulnerabilities/${i}/cwes/${j}/version`,
-              message: `at release date ${currentReleaseDate} the used version ${cwe.version} was not published yet`,
+              message: recommendedMessages['6.2.24'].atReleaseDateThe(
+                currentReleaseDate,
+                cwe.version
+              ),
             })
             // Case 2: Check if a newer cwe version than the used one had already been published
             // at the current release date of the CSAF document
@@ -126,9 +130,10 @@ export async function recommendedTest_6_2_24(doc) {
               ) {
                 context.warnings.push({
                   instancePath: `/vulnerabilities/${i}/cwes/${j}/version`,
-                  message:
-                    `the used cwe version ${cwe.version} ` +
-                    `was not the newest one available at release date ${currentReleaseDate}`,
+                  message: recommendedMessages['6.2.24'].theUsedCweVersion(
+                    cwe.version,
+                    currentReleaseDate
+                  ),
                 })
                 break
               }

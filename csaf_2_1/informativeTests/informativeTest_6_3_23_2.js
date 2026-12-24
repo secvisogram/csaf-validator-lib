@@ -1,4 +1,5 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
+import { informativeMessages } from '../messages/informativeMessages.js'
 
 /*
   This is the jtd schema that needs to match the input document so that the
@@ -55,9 +56,9 @@ export function informativeTest_6_3_23_2(doc) {
     if (vulnerability.disclosure_date === undefined) {
       context.infos.push({
         instancePath: `/vulnerabilities/${vulnerabilityIndex}/disclosure_date`,
-        message:
-          `for document category "${docCategoryCsafVulnReport}" every vulnerability ` +
-          `should contain a "disclosure_date" element`,
+        message: informativeMessages['6.3.23.2'].missingDisclosureDate(
+          docCategoryCsafVulnReport
+        ),
       })
     }
   })

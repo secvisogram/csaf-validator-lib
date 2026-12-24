@@ -2,6 +2,8 @@ import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 import { compareZonedDateTimes } from '../dateHelper.js'
 import { Temporal } from 'temporal-polyfill'
 
+import { recommendedMessages } from '../messages/recommendedMessages.js'
+
 const revisionHistorySchema = /** @type {const} */ ({
   additionalProperties: true,
   optionalProperties: {
@@ -101,8 +103,7 @@ export function recommendedTest_6_2_33(doc) {
       ) {
         ctx.warnings.push({
           instancePath: `/vulnerabilities/${i}/disclosure_date`,
-          message:
-            'The disclosure_date is in the past but newer than the date of the newest item of the revision_history.',
+          message: recommendedMessages['6.2.33'].theDisclosureDateIs,
         })
       }
     }

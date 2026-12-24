@@ -1,5 +1,6 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 
+import { recommendedMessages } from '../messages/recommendedMessages.js'
 /*
   This is the jtd schema that needs to match the input document so that the
   test is activated. If this schema doesn't match it normally means that the input
@@ -74,8 +75,7 @@ export function recommendedTest_6_2_56_4(doc) {
     if (vulnerabilities.every((vuln) => mentioned.has(`${vuln.dl_vuln_id}`))) {
       ctx.warnings.push({
         instancePath: `/document/involvement/actions/${index}/dl_vuln_ids`,
-        message:
-          'the action explicitly mentions all vulnerabilities of the document',
+        message: recommendedMessages['6.2.56.4'].theActionExplicitlyMentions,
       })
     }
   })

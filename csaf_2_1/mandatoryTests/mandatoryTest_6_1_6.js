@@ -1,4 +1,5 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
+import { mandatoryMessages } from '../messages/mandatoryMessages.js'
 
 /*
   This is the jtd schema that needs to match the input document so that the
@@ -112,7 +113,8 @@ export function mandatoryTest_6_1_6(doc) {
             ctx.isValid = false
             ctx.errors.push({
               instancePath: `/vulnerabilities/${vulnerabilityIndex}/product_status`,
-              message: `product id "${productID}" is mentioned in contradicting product status groups`,
+              message:
+                mandatoryMessages['6.1.6'].contradictingStatus(productID),
             })
           }
         })

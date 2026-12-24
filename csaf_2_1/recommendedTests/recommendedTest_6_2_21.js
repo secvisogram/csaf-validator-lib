@@ -1,6 +1,8 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 import { compareZonedDateTimes } from '../../lib/shared/dateHelper.js'
 
+import { recommendedMessages } from '../messages/recommendedMessages.js'
+
 const inputSchema = /** @type {const} */ ({
   additionalProperties: true,
 
@@ -54,10 +56,10 @@ export function recommendedTest_6_2_21(doc) {
           ) {
             warnings.push({
               instancePath: `/document/tracking/revision_history/${j}/date`,
-              message:
-                `the timestamps of the revision history items with version number ` +
-                `${revisionHistory[i].number} ` +
-                `and ${revisionHistory[j].number} are equal`,
+              message: recommendedMessages['6.2.21'].theTimestampsOfThe(
+                revisionHistory[i].number,
+                revisionHistory[j].number
+              ),
             })
           }
         }

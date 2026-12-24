@@ -1,4 +1,5 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
+import { mandatoryMessages } from '../messages/mandatoryMessages.js'
 
 /*
   This is the jtd schema that needs to match the input document so that the
@@ -84,9 +85,7 @@ export function mandatoryTest_6_1_47(doc) {
               ctx.isValid = false
               ctx.errors.push({
                 instancePath: `/vulnerabilities/${vulnerabilityIndex}/metrics/${metricIndex}/content/ssvc_v2/target_ids/${ssvcIdIndex}`,
-                message:
-                  `the ssvc id equals the "document/tracking/id" ` +
-                  `but the csaf document has multiple vulnerabilities`,
+                message: mandatoryMessages['6.1.47'].idEqualsTrackingId,
               })
             }
           }
@@ -95,9 +94,7 @@ export function mandatoryTest_6_1_47(doc) {
             ctx.isValid = false
             ctx.errors.push({
               instancePath: `/vulnerabilities/${vulnerabilityIndex}/metrics/${metricIndex}/content/ssvc_v2/target_ids/${ssvcIdIndex}`,
-              message:
-                `the ssvc id does neither match the "cve" ` +
-                `nor it matches the "text" of any item in the "ids" array`,
+              message: mandatoryMessages['6.1.47'].idNotMatching,
             })
           }
         })

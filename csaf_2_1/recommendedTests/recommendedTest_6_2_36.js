@@ -1,6 +1,7 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 import { hasSsvcNamespaceExtension } from '../shared/ssvcNamespaces.js'
 
+import { recommendedMessages } from '../messages/recommendedMessages.js'
 /*
   This is the jtd schema that needs to match the input document so that the
   test is activated. If this schema doesn't match it normally means that the input
@@ -94,8 +95,7 @@ export function recommendedTest_6_2_36(doc) {
           ) {
             ctx.warnings.push({
               instancePath: `/vulnerabilities/${vulnerabilityIndex}/metrics/${metricIndex}/content/ssvc_v2/selections/${selectionIndex}/namespace`,
-              message:
-                'the SSVC decision point namespace must not use an extension in TLP:CLEAR documents',
+              message: recommendedMessages['6.2.36'].theSsvcDecisionPoint,
             })
           }
         }

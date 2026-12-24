@@ -1,4 +1,5 @@
 import cvss2js from 'cvss2js'
+import { mandatoryMessages } from '../messages/mandatoryMessages.js'
 import { getEnvironmentalScoreFromVectorString } from '../../lib/shared/cvss2.js'
 import { cvss30 as CVSS30, cvss31 as CVSS31 } from '../../lib/shared/first.js'
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
@@ -89,21 +90,21 @@ export function mandatoryTest_6_1_9(doc) {
       calculateCvss2(metric).forEach((failedMetricName) => {
         errors.push({
           instancePath: `/vulnerabilities/${vulnerabilityIndex}/scores/${metricIndex}/cvss_v2/${failedMetricName}`,
-          message: 'invalid calculated value',
+          message: mandatoryMessages['6.1.9'].invalidCalculatedValue,
         })
       })
 
       calculateCvss3(metric).forEach((failedMetricName) => {
         errors.push({
           instancePath: `/vulnerabilities/${vulnerabilityIndex}/scores/${metricIndex}/cvss_v3/${failedMetricName}`,
-          message: 'invalid calculated value',
+          message: mandatoryMessages['6.1.9'].invalidCalculatedValue,
         })
       })
 
       calculateCvss4(metric).forEach((failedMetricName) => {
         errors.push({
           instancePath: `/vulnerabilities/${vulnerabilityIndex}/scores/${metricIndex}/cvss_v4/${failedMetricName}`,
-          message: 'invalid calculated value',
+          message: mandatoryMessages['6.1.9'].invalidCalculatedValue,
         })
       })
     })

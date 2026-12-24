@@ -1,6 +1,8 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 import { MAX_UUID } from '../sharingGroup.js'
 
+import { recommendedMessages } from '../messages/recommendedMessages.js'
+
 const inputSchema = /** @type {const} */ ({
   additionalProperties: true,
   properties: {
@@ -41,7 +43,7 @@ export function recommendedTest_6_2_28(doc) {
   const sharingGroup = doc.document.distribution.sharing_group
   if (sharingGroup.id === MAX_UUID) {
     ctx.warnings.push({
-      message: 'The Max UUID should not be used as sharing group id.',
+      message: recommendedMessages['6.2.28'].theMaxUuidShould,
       instancePath: '/document/distribution/sharing_group/id',
     })
   }

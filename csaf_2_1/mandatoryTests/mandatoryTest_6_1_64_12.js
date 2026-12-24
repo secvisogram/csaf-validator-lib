@@ -1,4 +1,5 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
+import { mandatoryMessages } from '../messages/mandatoryMessages.js'
 
 /*
   This is the jtd schema that needs to match the input document so that the
@@ -111,11 +112,11 @@ export function mandatoryTest_6_1_64_12(doc) {
         ctx.isValid = false
         ctx.errors.push({
           instancePath: `/document/involvement/actions/${index}/referenced_action_ids/${refIndex}`,
-          message: `${unmentioned.join(', ')} confirms in ${
-            action.action_id
-          } receiving action ${referencedId}, but ${referencedId} does not list ${
-            unmentioned.length > 1 ? 'them' : 'it'
-          } as receiving ${unmentioned.length > 1 ? 'entities' : 'entity'}`,
+          message: mandatoryMessages['6.1.64.12'].confirmsWithoutListing(
+            unmentioned,
+            action.action_id,
+            referencedId
+          ),
         })
       }
     }

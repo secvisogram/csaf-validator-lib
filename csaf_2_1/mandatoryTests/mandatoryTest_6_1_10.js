@@ -1,4 +1,5 @@
 import * as cvss2 from '../../lib/shared/cvss2.js'
+import { mandatoryMessages } from '../messages/mandatoryMessages.js'
 import * as cvss3 from '../../lib/shared/cvss3.js'
 import * as cvss4 from '../../lib/shared/cvss4.js'
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
@@ -183,21 +184,21 @@ export function mandatoryTest_6_1_10(doc) {
         validateCvss2(metric).forEach((attributeKey) => {
           errors.push({
             instancePath: `/vulnerabilities/${vulnerabilityIndex}/metrics/${metricIndex}/content/cvss_v2/${attributeKey}`,
-            message: 'value is not consistent with the vector string',
+            message: mandatoryMessages['6.1.10'].inconsistentWithVectorString,
           })
         })
 
         validateCvss3(metric).forEach((attributeKey) => {
           errors.push({
             instancePath: `/vulnerabilities/${vulnerabilityIndex}/metrics/${metricIndex}/content/cvss_v3/${attributeKey}`,
-            message: 'value is not consistent with the vector string',
+            message: mandatoryMessages['6.1.10'].inconsistentWithVectorString,
           })
         })
 
         validateCvss4(metric).forEach((attributeKey) => {
           errors.push({
             instancePath: `/vulnerabilities/${vulnerabilityIndex}/metrics/${metricIndex}/content/cvss_v4/${attributeKey}`,
-            message: 'value is not consistent with the vector string',
+            message: mandatoryMessages['6.1.10'].inconsistentWithVectorString,
           })
         })
       })

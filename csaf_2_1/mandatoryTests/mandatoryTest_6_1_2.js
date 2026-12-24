@@ -1,4 +1,5 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
+import { mandatoryMessages } from '../messages/mandatoryMessages.js'
 
 const branchSchema = /** @type {const} */ ({
   additionalProperties: true,
@@ -123,13 +124,13 @@ export function mandatoryTest_6_1_2(doc) {
       if (firstInstancePath !== null) {
         ctx.errors.push({
           instancePath: /** @type {string} */ (firstInstancePath),
-          message: 'duplicate definition product id',
+          message: mandatoryMessages['6.1.2'].duplicateDefinition,
         })
         seenProductIds.set(productId, null)
       }
       ctx.errors.push({
         instancePath,
-        message: 'duplicate definition product id',
+        message: mandatoryMessages['6.1.2'].duplicateDefinition,
       })
     } else {
       seenProductIds.set(productId, instancePath)

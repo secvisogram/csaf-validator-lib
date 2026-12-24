@@ -1,4 +1,5 @@
 import { walkPath } from '../../lib/walkPaths.js'
+import { informativeMessages } from '../messages/informativeMessages.js'
 
 /**
  * This implements the informative test 6.3.21.9 of the CSAF 2.1 standard.
@@ -13,7 +14,7 @@ export async function informativeTest_6_3_21_9(doc) {
   await walkPath(doc, '/x_extensions', async (instancePath) => {
     ctx.infos.push({
       instancePath,
-      message: 'The element "$.x_extensions" exists at the root level',
+      message: informativeMessages['6.3.21.9'].extensionsAtRoot,
     })
   })
 

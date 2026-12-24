@@ -12,6 +12,7 @@ import {
   isValidVers,
 } from '../shared/productVersionRangeHelper/versRangesOverlap.js'
 
+import { recommendedMessages } from '../messages/recommendedMessages.js'
 /*
   This is the jtd schema that needs to match the input document so that the
   test is activated. If this schema doesn't match, it normally means that the input
@@ -136,10 +137,12 @@ export async function recommendedTest_6_2_50_1(doc) {
 
           ctx.warnings.push({
             instancePath: `/vulnerabilities/${vulnerabilityIndex}/product_status`,
-            message:
-              `Product version range "${rangeName}" of ${productId} overlaps ` +
-              `with "${sibling.name}" of ${sibling.productId}, which belongs ` +
-              'to a contradicting product status group.',
+            message: recommendedMessages['6.2.50.1'].productVersionRangeOf(
+              rangeName,
+              productId,
+              sibling.name,
+              sibling.productId
+            ),
           })
         }
       }

@@ -1,5 +1,6 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 
+import { recommendedMessages } from '../messages/recommendedMessages.js'
 /*
   This is the jtd schema that needs to match the input document so that the
   test is activated. If this schema doesn't match it normally means that the input
@@ -58,7 +59,9 @@ export function recommendedTest_6_2_39_9(doc) {
   if (doc.document.distribution?.tlp?.label !== 'AMBER') {
     context.warnings.push({
       instancePath: '/document/distribution/tlp/label',
-      message: `for document category "${docCategoryCsafVulnerabilityReport}" the TLP label should be set to "AMBER"`,
+      message: recommendedMessages['6.2.39.9'].forDocumentCategoryThe(
+        docCategoryCsafVulnerabilityReport
+      ),
     })
   }
 

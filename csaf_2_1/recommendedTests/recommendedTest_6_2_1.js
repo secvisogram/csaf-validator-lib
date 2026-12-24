@@ -1,5 +1,7 @@
 import { walkPath } from '../../lib/walkPaths.js'
 
+import { recommendedMessages } from '../messages/recommendedMessages.js'
+
 const PRODUCT_ID_DEFINITION_PATHS = /** @type {const} */ ([
   '/product_tree/branches[*]/product/product_id',
   '/product_tree/full_product_names[]/product_id',
@@ -54,7 +56,7 @@ export async function recommendedTest_6_2_1(doc) {
       ) {
         ctx.warnings.push({
           instancePath,
-          message: 'is not referenced',
+          message: recommendedMessages['6.2.1'].isNotReferenced,
         })
       }
     })

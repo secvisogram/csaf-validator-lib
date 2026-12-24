@@ -5,6 +5,7 @@ import {
   isLangEnglishOrUnspecified,
 } from '../../lib/shared/languageSpecificTranslation.js'
 
+import { recommendedMessages } from '../messages/recommendedMessages.js'
 /*
   This is the jtd schema that needs to match the input document so that the
   test is activated. If this schema doesn't match it normally means that the input
@@ -90,8 +91,7 @@ export function recommendedTest_6_2_39_6(doc) {
   if (!cveDescriptionInDocLang && !vulnerabilitySummaryInDocLang) {
     ctx.infos.push({
       instancePath: '/vulnerabilities',
-      message:
-        'no language specific translation for "Vulnerability Summary" or "CVE Description" has been recorded',
+      message: recommendedMessages['6.2.39.6'].noLanguageSpecificTranslation,
     })
     return ctx
   }
@@ -123,11 +123,10 @@ export function recommendedTest_6_2_39_6(doc) {
     if (!hasMatchingNote) {
       ctx.warnings.push({
         instancePath: `/vulnerabilities/${index}/notes`,
-        message:
-          `for document category "${docCategoryCsafVulnerabilityReport}" at least one note must exist ` +
-          `with title ${knownTranslations
-            .map(({ titleKey }) => `"${titleKey}"`)
-            .join(' or ')}.`,
+        message: recommendedMessages['6.2.39.6'].forDocumentCategoryAt(
+          docCategoryCsafVulnerabilityReport,
+          knownTranslations.map(({ titleKey }) => `"${titleKey}"`).join(' or ')
+        ),
       })
     } else {
       notes.forEach((note, noteIndex) => {
@@ -135,7 +134,11 @@ export function recommendedTest_6_2_39_6(doc) {
           if (note.title === titleKey && note.category !== category) {
             ctx.warnings.push({
               instancePath: `/vulnerabilities/${index}/notes/${noteIndex}`,
-              message: `note with title "${titleKey}" should have category "${category}" but has "${note.category}"`,
+              message: recommendedMessages['6.2.39.6'].noteWithTitleShould(
+                titleKey,
+                category,
+                note.category
+              ),
             })
           }
         })

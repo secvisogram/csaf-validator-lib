@@ -1,4 +1,5 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
+import { mandatoryMessages } from '../messages/mandatoryMessages.js'
 
 const fullProductNameSchema = /** @type {const} */ ({
   additionalProperties: true,
@@ -95,7 +96,9 @@ export function mandatoryTest_6_1_3(doc) {
 
         ctx.errors.push({
           instancePath,
-          message: `circular reference detected for product_id: ${circle.cycleProductId}`,
+          message: mandatoryMessages['6.1.3'].circularReference(
+            circle.cycleProductId
+          ),
         })
       }
     }

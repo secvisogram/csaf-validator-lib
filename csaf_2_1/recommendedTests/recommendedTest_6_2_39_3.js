@@ -5,6 +5,7 @@ import {
   isLangEnglishOrUnspecified,
 } from '../../lib/shared/languageSpecificTranslation.js'
 
+import { recommendedMessages } from '../messages/recommendedMessages.js'
 /*
   This is the jtd schema that needs to match the input document so that the
   test is activated. If this schema doesn't match it normally means that the input
@@ -81,8 +82,7 @@ export function recommendedTest_6_2_39_3(doc) {
     if (!supersessionInDocLang) {
       ctx.infos.push({
         instancePath: '/document/notes',
-        message:
-          'no language specific translation for "Reasoning for Supersession" has been recorded',
+        message: recommendedMessages['6.2.39.3'].noLanguageSpecificTranslation,
       })
       return ctx
     }
@@ -98,9 +98,11 @@ export function recommendedTest_6_2_39_3(doc) {
     ) {
       ctx.warnings.push({
         instancePath: '/document/notes',
-        message:
-          `for document category "${docCategoryCsafSuperseded}" exactly one note must exist ` +
-          `with note category "${noteCategory}" and title "${supersessionInDocLang}"`,
+        message: recommendedMessages['6.2.39.3'].forDocumentCategoryExactly(
+          docCategoryCsafSuperseded,
+          noteCategory,
+          supersessionInDocLang
+        ),
       })
     }
   }

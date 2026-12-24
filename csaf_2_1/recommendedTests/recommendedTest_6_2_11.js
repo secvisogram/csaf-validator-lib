@@ -1,6 +1,8 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 import { isCanonicalUrl } from '#lib/shared/urlHelper.js'
 
+import { recommendedMessages } from '../messages/recommendedMessages.js'
+
 const referenceSchema = /** @type {const} */ ({
   additionalProperties: true,
   optionalProperties: {
@@ -78,8 +80,7 @@ export function recommendedTest_6_2_11(doc) {
   selfReferences.forEach((reference) => {
     ctx.warnings.push({
       instancePath: `/document/references/${reference.index}/url`,
-      message:
-        'The reference category is "self", but the URL does not fulfill the requirements of a valid filename for a CSAF document.',
+      message: recommendedMessages['6.2.11'].theReferenceCategoryIs,
     })
   })
 

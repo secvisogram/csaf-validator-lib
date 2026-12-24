@@ -6,6 +6,7 @@ import {
   findSpdxLicense,
 } from '#lib/license/allNonExistingLicenses.js'
 import { collectFromLicenseExpression } from '#lib/license/collectFromLicenseExpression.js'
+import { recommendedMessages } from '../messages/recommendedMessages.js'
 /** @typedef {import('@secvisogram/license-deprecation-list').LicenseEntry} LicenseEntry */
 
 /*
@@ -120,7 +121,10 @@ export function recommendedTest_6_2_44(doc) {
   deprecatedLicenses.forEach((license) => {
     ctx.warnings.push({
       instancePath: '/document/license_expression',
-      message: `License Key "${license.license_key}" is deprecated since "${license.deprecated_since}"`,
+      message: recommendedMessages['6.2.44'].licenseKeyIsDeprecated(
+        license.license_key,
+        license.deprecated_since
+      ),
     })
   })
 

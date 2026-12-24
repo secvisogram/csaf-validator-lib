@@ -1,4 +1,5 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
+import { informativeMessages } from '../messages/informativeMessages.js'
 import { hasSsvcNamespaceExtension } from '../shared/ssvcNamespaces.js'
 
 /*
@@ -95,8 +96,7 @@ export function informativeTest_6_3_15(doc) {
           ) {
             ctx.infos.push({
               instancePath: `/vulnerabilities/${vulnerabilityIndex}/metrics/${metricIndex}/content/ssvc_v2/selections/${selectionIndex}/namespace`,
-              message:
-                'namespace uses an extension and document is not labeled TLP:CLEAR',
+              message: informativeMessages['6.3.15'].namespaceExtension,
             })
           }
         }

@@ -1,4 +1,5 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
+import { informativeMessages } from '../messages/informativeMessages.js'
 
 const inputSchema = /** @type {const} */ ({
   additionalProperties: true,
@@ -85,7 +86,7 @@ export function informativeTest_6_3_12(doc) {
       } else if (content?.cvss_v2 || content?.cvss_v3) {
         ctx.infos.push({
           instancePath: `/vulnerabilities/${vulnerabilityIndex}/metrics/${metricIndex}/content`,
-          message: 'cvss_v4 object is not present',
+          message: informativeMessages['6.3.12'].cvssV4NotPresent,
         })
       }
     })
@@ -102,7 +103,7 @@ export function informativeTest_6_3_12(doc) {
         if (!productIdsWithCvssV4.has(productId)) {
           ctx.infos.push({
             instancePath: `/vulnerabilities/${vulnerabilityIndex}/product_status/${group}/${productIdIndex}`,
-            message: 'affected product is not covered by a cvss_v4 object',
+            message: informativeMessages['6.3.12'].productNotCoveredByCvssV4,
           })
         }
       })

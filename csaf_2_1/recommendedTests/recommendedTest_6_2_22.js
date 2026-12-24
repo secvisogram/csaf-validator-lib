@@ -1,5 +1,7 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 
+import { recommendedMessages } from '../messages/recommendedMessages.js'
+
 const inputSchema = /** @type {const} */ ({
   additionalProperties: true,
   properties: {
@@ -36,7 +38,8 @@ export function recommendedTest_6_2_22(doc) {
   const documentTitle = doc.document.title
   if (documentTitle.includes(trackingId)) {
     context.warnings.push({
-      message: `document title contains the tracking id ${trackingId}`,
+      message:
+        recommendedMessages['6.2.22'].documentTitleContainsThe(trackingId),
       instancePath: `/document/title`,
     })
   }

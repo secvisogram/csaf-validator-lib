@@ -1,4 +1,5 @@
 import { jtdAjv } from '#lib/jtdAjv.js'
+import { mandatoryMessages } from '../messages/mandatoryMessages.js'
 
 /** @typedef {string} Product
 
@@ -139,9 +140,7 @@ export function mandatoryTest_6_1_56(doc) {
     productIdServiceTuplesCvss.forEach((value, key) => {
       if (productIdServiceTuplesRating.has(key))
         errors.push({
-          message:
-            'in the metrics of the vulnerability a Qualitative Severity Rating and CVSS value ' +
-            'with the same product id and source is used.',
+          message: mandatoryMessages['6.1.56'].qualitativeAndCvss,
           instancePath: value,
         })
     })

@@ -3,6 +3,7 @@ import {
   initVls,
   isSingleVersionRange,
 } from '../shared/productVersionRangeHelper/vls.js'
+import { mandatoryMessages } from '../messages/mandatoryMessages.js'
 
 const branchSchema = /** @type {const} */ ({
   additionalProperties: true,
@@ -81,7 +82,7 @@ function checkBranch(branch, basePath, errors) {
   ) {
     errors.push({
       instancePath: `${basePath}/name`,
-      message: 'the product version range identifies only a single version',
+      message: mandatoryMessages['6.1.59'].singleVersion,
     })
   }
 

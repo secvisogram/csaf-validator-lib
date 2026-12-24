@@ -1,5 +1,7 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 
+import { recommendedMessages } from '../messages/recommendedMessages.js'
+
 const inputSchema = /** @type {const} */ ({
   additionalProperties: true,
   properties: {
@@ -31,7 +33,7 @@ export function recommendedTest_6_2_38(doc) {
 
   if (doc.document.category.match(/^csaf_deprecated_.*$/)) {
     context.warnings.push({
-      message: 'deprecated profile `csaf_deprecated_security_advisory` used',
+      message: recommendedMessages['6.2.38'].deprecatedProfileCsafDeprecated,
       instancePath: '/document/category',
     })
   }

@@ -1,5 +1,6 @@
 import { PackageURL } from 'packageurl-js'
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
+import { mandatoryMessages } from '../messages/mandatoryMessages.js'
 
 const fullProductNameSchema = /** @type {const} */ ({
   additionalProperties: true,
@@ -193,7 +194,9 @@ export function mandatoryTest_6_1_42(doc) {
       ctx.isValid = false
       ctx.errors.push({
         instancePath: `${prefix}/product_identification_helper/purls/${invalidPurl.index}`,
-        message: `the PURL differs from the first PURL in the following part(s): ${invalidPurl.purlParts.join()}`,
+        message: mandatoryMessages['6.1.42'].purlDiffersInPartsOptional(
+          invalidPurl.purlParts.join()
+        ),
       })
     })
   }
@@ -214,7 +217,9 @@ export function mandatoryTest_6_1_42(doc) {
       ctx.isValid = false
       ctx.errors.push({
         instancePath: `${prefix}/product/product_identification_helper/purls/${invalidPurl.index}`,
-        message: `the PURL differs from the first PURL in the following parts: ${invalidPurl.purlParts.join()}`,
+        message: mandatoryMessages['6.1.42'].purlDiffersInParts(
+          invalidPurl.purlParts.join()
+        ),
       })
     })
     branch.branches?.forEach((branch, index) => {

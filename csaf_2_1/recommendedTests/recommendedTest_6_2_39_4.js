@@ -5,6 +5,7 @@ import {
   isLangEnglishOrUnspecified,
 } from '../../lib/shared/languageSpecificTranslation.js'
 
+import { recommendedMessages } from '../messages/recommendedMessages.js'
 /*
   This is the jtd schema that needs to match the input document so that the
   test is activated. If this schema doesn't match it normally means that the input
@@ -81,8 +82,7 @@ export function recommendedTest_6_2_39_4(doc) {
     if (!supersedingInDocLang) {
       ctx.infos.push({
         instancePath: '/document/references',
-        message:
-          'no language specific translation for "Superseding Document" has been recorded',
+        message: recommendedMessages['6.2.39.4'].noLanguageSpecificTranslation,
       })
       return ctx
     }
@@ -98,9 +98,11 @@ export function recommendedTest_6_2_39_4(doc) {
     ) {
       ctx.warnings.push({
         instancePath: '/document/references',
-        message:
-          `\`${docCategoryCsafSuperseded}\` must have at least one document reference with a summary ` +
-          `starting with \`${supersedingInDocLang}\` and category \`${referenceCategory}\``,
+        message: recommendedMessages['6.2.39.4'].mustHaveAtLeast(
+          docCategoryCsafSuperseded,
+          supersedingInDocLang,
+          referenceCategory
+        ),
       })
     }
 
@@ -120,9 +122,11 @@ export function recommendedTest_6_2_39_4(doc) {
 
         ctx.warnings.push({
           instancePath: `/document/references/${index}`,
-          message:
-            `The category of the \`${supersedingInDocLang}\` reference must be present and ` +
-            `contain the value \`${referenceCategory}\` (was: ${category}).`,
+          message: recommendedMessages['6.2.39.4'].theCategoryOfThe(
+            supersedingInDocLang,
+            referenceCategory,
+            category
+          ),
         })
       }
     })

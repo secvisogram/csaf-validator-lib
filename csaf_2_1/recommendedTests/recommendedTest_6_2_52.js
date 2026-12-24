@@ -4,6 +4,8 @@ import {
   SECURE_ALGORITHMS,
 } from '../shared/csafHelpers/hashAlgorithms.js'
 
+import { recommendedMessages } from '../messages/recommendedMessages.js'
+
 /**
  * This implements the recommended test 6.2.52 of the CSAF 2.1 standard.
  *
@@ -26,13 +28,14 @@ export function recommendedTest_6_2_52(doc) {
         if (!SECURE_ALGORITHMS.has(algorithm)) {
           ctx.warnings.push({
             instancePath,
-            message: `the hash algorithm '${algorithm}' is listed in section 3.1.4.3.2 but is not considered a secure cryptographic hash algorithm; a secure algorithm SHOULD be preferred`,
+            message:
+              recommendedMessages['6.2.52'].theHashAlgorithmIs(algorithm),
           })
         }
       } else {
         ctx.warnings.push({
           instancePath,
-          message: `the hash algorithm '${algorithm}' is not listed in section 3.1.4.3.2`,
+          message: recommendedMessages['6.2.52'].theHashAlgorithmIs2(algorithm),
         })
       }
     })

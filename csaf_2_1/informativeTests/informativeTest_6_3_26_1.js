@@ -1,4 +1,5 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
+import { informativeMessages } from '../messages/informativeMessages.js'
 
 /*
   This is the jtd schema that needs to match the input document so that the
@@ -70,7 +71,7 @@ export function informativeTest_6_3_26_1(doc) {
     ) {
       ctx.infos.push({
         instancePath: `/vulnerabilities/${index}`,
-        message: 'the vulnerability is not covered by the involvement',
+        message: informativeMessages['6.3.26.1'].vulnerabilityNotCovered,
       })
     }
   })

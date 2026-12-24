@@ -2,6 +2,7 @@ import { jtdAjv as ajv } from '#lib/jtdAjv.js'
 import csafAjv from '../csafAjv.js'
 import bcpLanguageTagChecker from '../../lib/shared/bcpLanguageTagChecker.js'
 import { getSsvcNamespaceLanguageTags } from '../shared/ssvcNamespaces.js'
+import { mandatoryMessages } from '../messages/mandatoryMessages.js'
 
 /*
   This is the jtd schema that needs to match the input document so that the
@@ -97,7 +98,8 @@ export function mandatoryTest_6_1_46(doc) {
                 ctx.isValid = false
                 ctx.errors.push({
                   instancePath: `/vulnerabilities/${vulnerabilityIndex}/metrics/${metricIndex}/content/ssvc_v2/selections/${selectionIndex}/namespace`,
-                  message: `the namespace contains the language tag "${languageTag}", which is not a valid language-tag`,
+                  message:
+                    mandatoryMessages['6.1.46'].invalidLanguageTag(languageTag),
                 })
               }
             }

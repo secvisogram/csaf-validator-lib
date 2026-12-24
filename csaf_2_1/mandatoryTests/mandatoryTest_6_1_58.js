@@ -1,4 +1,5 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
+import { mandatoryMessages } from '../messages/mandatoryMessages.js'
 
 const branchSchema = /** @type {const} */ ({
   additionalProperties: true,
@@ -134,8 +135,7 @@ function reportLeaves(branch, basePath, errors) {
   if (branch.product !== undefined) {
     errors.push({
       instancePath: `${basePath}/product`,
-      message:
-        'both categories "product_version" and "product_version_range" are used along the same path.',
+      message: mandatoryMessages['6.1.58'].versionAndVersionRange,
     })
   }
 

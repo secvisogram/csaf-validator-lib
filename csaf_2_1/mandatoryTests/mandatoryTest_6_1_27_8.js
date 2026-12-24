@@ -1,4 +1,5 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
+import { mandatoryMessages } from '../messages/mandatoryMessages.js'
 
 /*
   This is the jtd schema that needs to match the input document so that the
@@ -110,7 +111,7 @@ export function mandatoryTest_6_1_27_8(doc) {
       ctx.isValid = false
       ctx.errors.push({
         instancePath: `/vulnerabilities/${vulnerabilityIndex}`,
-        message: 'needs at least one of the following properties: `cve`, `ids`',
+        message: mandatoryMessages['6.1.27.8'].needsCveOrIds,
       })
       return
     }
@@ -198,8 +199,7 @@ function checkProductStatus(
         errors.push({
           instancePath: `/vulnerabilities/${vulnerabilityIndex}/product_status/${statusKey}/${productIdIndex}`,
           message:
-            `product id \`${productId}\` does not have a vulnerability id assigned` +
-            ` nor a CVE or general vulnerability id is given`,
+            mandatoryMessages['6.1.27.8'].missingVulnerabilityId(productId),
         })
       }
     })

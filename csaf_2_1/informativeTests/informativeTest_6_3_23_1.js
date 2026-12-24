@@ -1,4 +1,5 @@
 import { jtdAjv as ajv } from '#lib/jtdAjv.js'
+import { informativeMessages } from '../messages/informativeMessages.js'
 
 /*
   This is the jtd schema that needs to match the input document so that the
@@ -42,7 +43,9 @@ export function informativeTest_6_3_23_1(doc) {
   if (doc.document.involvement === undefined) {
     context.infos.push({
       instancePath: '/document/involvement',
-      message: `for document category "${docCategoryCsafVulnReport}" the document should have an "involvement" element`,
+      message: informativeMessages['6.3.23.1'].missingInvolvement(
+        docCategoryCsafVulnReport
+      ),
     })
   }
 
